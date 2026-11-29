@@ -28,7 +28,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BookCallSheet from "@/components/BookCallSheet";
 
-const COMPANY = "mnconcepts";
+const COMPANY = "mncconcepts";
 const LINKEDIN_URL = "https://www.linkedin.com/company/mncconcepts";
 
 const EASE = [0.22, 1, 0.36, 1] as const;
@@ -224,7 +224,7 @@ const engagements = [
     client: "SUPERSONIC Dynamic Services B.V.",
     sector: "Logistics",
     region: "Netherlands",
-    status: "Ongoing",
+    status: "2026",
     description:
       "Design and frontend development for a moving and freight haulage platform, covering product strategy, UI/UX, a design system and responsive web experiences.",
     scope: ["Product strategy", "UI/UX", "Design system", "Frontend"],
@@ -233,7 +233,7 @@ const engagements = [
     client: "Visa Guard Africa Technologies Ltd",
     sector: "Travel security",
     region: "Africa",
-    status: "Ongoing",
+    status: "2026",
     description:
       "Product design and strategy for a visa security platform that protects travellers from immigration scams, including verified agent onboarding, secure applications and fraud-detection workflows.",
     scope: ["Product design", "Strategy", "Design system"],
