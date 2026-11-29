@@ -62,7 +62,7 @@ const projects = [
       "Express",
     ],
     image: visaguard,
-    link: "https://waitlist.visaguardafrica.com",
+    link: "https://play.google.com/store/apps/details?id=com.visaguardafrica.app",
     caseStudySlug: "Visa-guard-africa App-Landing",
   },
   {
