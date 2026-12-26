@@ -11,7 +11,16 @@ import {
   CheckCircle2,
   Clock,
   Globe,
+  X,
 } from "lucide-react";
+import {
+  Dialog,
+  DialogClose,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import { z } from "zod";
 import { useForm as useFormspree } from "@formspree/react";
 
@@ -21,13 +30,6 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog";
 
 const TIME_ZONE = "West Africa Time (GMT+1)";
 const TIME_SLOTS = [
@@ -246,30 +248,42 @@ const BookCallSheet = ({ trigger }: { trigger: ReactNode }) => {
   return (
     <Dialog open={open} onOpenChange={setOpen}>
       <DialogTrigger asChild>{trigger as ReactElement}</DialogTrigger>
-      <DialogContent className="grid max-h-[92vh] w-[calc(100%-1.5rem)] gap-0 overflow-y-auto rounded-3xl p-0 text-foreground sm:max-w-3xl md:grid-cols-[0.8fr_1.2fr]">
-        <aside className="bg-foreground p-6 text-background sm:p-8">
-          <DialogTitle className="font-display text-2xl font-black">
-            Book a strategy call
-          </DialogTitle>
-          <DialogDescription className="mt-3 leading-6 text-background/70">
-            Talk with mncconcepts about your project, goals and next steps.
-          </DialogDescription>
-          <ul className="mt-6 space-y-3 text-sm">
-            <li className="flex gap-3">
-              <CalendarDays className="h-4 w-4" />
-              Monday to Friday
-            </li>
-            <li className="flex gap-3">
-              <Clock className="h-4 w-4" />
-              09:00 to 19:00
-            </li>
-            <li className="flex gap-3">
-              <Globe className="h-4 w-4" />
-              {TIME_ZONE}
-            </li>
-          </ul>
-        </aside>
-        <BookingFlow onClose={() => setOpen(false)} />
+      {/* [&>button]:hidden removes the default, invisible close button */}
+      <DialogContent className="block w-[calc(100%-1.5rem)] gap-0 overflow-hidden rounded-3xl p-0 text-foreground sm:max-w-3xl [&>button]:hidden">
+        <div className="relative">
+          <DialogClose
+            aria-label="Close booking"
+            className="absolute right-3 top-3 z-10 flex h-10 w-10 items-center justify-center rounded-full border border-border bg-background text-foreground shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <X className="h-5 w-5" />
+          </DialogClose>
+
+          <div className="grid max-h-[90dvh] overflow-y-auto md:grid-cols-[0.8fr_1.2fr]">
+            <aside className="bg-foreground p-6 text-background sm:p-8">
+              <DialogTitle className="pr-12 font-display text-2xl font-black">
+                Book a strategy call
+              </DialogTitle>
+              <DialogDescription className="mt-3 leading-5 text-background/70">
+                Talk with mncconcepts about your project, goals and next steps.
+              </DialogDescription>
+              <ul className="mt-6 space-y-3 text-sm">
+                <li className="flex gap-3">
+                  <CalendarDays className="h-4 w-4" />
+                  Monday to Friday
+                </li>
+                <li className="flex gap-3">
+                  <Clock className="h-4 w-4" />
+                  09:00 to 19:00
+                </li>
+                <li className="flex gap-3">
+                  <Globe className="h-4 w-4" />
+                  {TIME_ZONE}
+                </li>
+              </ul>
+            </aside>
+            <BookingFlow onClose={() => setOpen(false)} />
+          </div>
+        </div>
       </DialogContent>
     </Dialog>
   );

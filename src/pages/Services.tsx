@@ -1,6 +1,5 @@
 import {
   motion,
-  AnimatePresence,
   useReducedMotion,
   type Variants,
 } from "framer-motion";
@@ -19,7 +18,6 @@ import {
   Lightbulb,
   Pen,
   Plus,
-  Minus,
   Layers,
   MessagesSquare,
   ShieldCheck,
@@ -355,39 +353,61 @@ const WhatsAppIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-function SectionHeader({
-  title,
-  description,
-  tone = "light",
-  center = false,
-}: {
-  title: string;
-  description?: string;
-  tone?: "light" | "dark";
-  center?: boolean;
-}) {
-  const dark = tone === "dark";
+function Head({ title, text }: { title: string; text?: string }) {
   return (
-    <Reveal
-      className={`mb-12 sm:mb-16 ${center ? "mx-auto max-w-2xl text-center" : "max-w-2xl"}`}
-    >
-      <h2
-        className={`font-display text-balance text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl ${
-          dark ? "text-background" : "text-foreground"
-        }`}
-      >
-        {title}
-      </h2>
-      {description && (
-        <p
-          className={`mt-4 text-base leading-6 sm:text-lg sm:leading-7 ${
-            dark ? "text-background/75" : "text-muted-foreground"
-          }`}
-        >
-          {description}
-        </p>
-      )}
-    </Reveal>
+    <div className="mb-10 max-w-2xl">
+      <h2 className="font-display text-balance text-4xl font-black leading-tight tracking-tight sm:text-5xl">{title}</h2>
+      {text && <p className="mt-4 text-base leading-5 opacity-70 sm:text-lg sm:leading-5">{text}</p>}
+    </div>
+  );
+}
+
+/* Left side stays pinned on large screens while the phases scroll past */
+function ProcessSection() {
+  const [active, setActive] = useState(0);
+  return (
+    <section id="process" className="mx-3 scroll-mt-20 rounded-3xl bg-secondary py-20 text-foreground sm:mx-5">
+      <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_1.3fr] lg:gap-16">
+        <div className="h-fit lg:sticky lg:top-28">
+          <Head title="A clear process, every time." text="Four phases with clear deliverables and regular check-ins." />
+          <ol className="hidden space-y-2 lg:block">
+            {process.map((p, i) => (
+              <li key={p.step}>
+                <a href={"#phase-" + p.step} aria-current={active === i ? "step" : undefined}
+                  className={"flex items-center justify-between rounded-xl px-5 py-4 text-sm font-semibold transition-colors " + (active === i ? "bg-foreground text-background" : "bg-background text-muted-foreground")}>
+                  <span>{p.step} &nbsp; {p.title}</span><span>{p.duration}</span>
+                </a>
+              </li>
+            ))}
+          </ol>
+          <Link to="/contact" className="mt-6 inline-flex items-center gap-2 rounded-xl bg-foreground px-6 py-3 text-sm font-semibold text-background">
+            Start with Discovery <ArrowRight className="h-4 w-4" />
+          </Link>
+        </div>
+        <div className="space-y-5">
+          {process.map((p, i) => (
+            <motion.article key={p.step} id={"phase-" + p.step}
+              onViewportEnter={() => setActive(i)} viewport={{ margin: "-45% 0px -45% 0px" }}
+              className="flex scroll-mt-28 flex-col justify-center rounded-3xl bg-background p-7 sm:p-10 lg:min-h-[65vh]">
+              <span className="font-display text-6xl font-black opacity-15">{p.step}</span>
+              <p className="mt-6 text-sm font-semibold leading-5 text-muted-foreground">{p.duration}</p>
+              <h3 className="mt-1 font-display text-3xl font-black">{p.title}</h3>
+              <p className="mt-3 text-base leading-5 text-muted-foreground">{p.description}</p>
+              <div className="mt-8 grid gap-4 sm:grid-cols-2">
+                {([["What we do", p.activities], ["You get", p.deliverables]] as const).map(([label, items]) => (
+                  <div key={label} className="rounded-2xl bg-secondary p-5">
+                    <h4 className="mb-4 text-sm font-bold">{label}</h4>
+                    <ul className="space-y-3">
+                      {items.map((x) => <li key={x} className="flex gap-2 text-sm leading-5"><CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />{x}</li>)}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            </motion.article>
+          ))}
+        </div>
+      </div>
+    </section>
   );
 }
 
@@ -422,65 +442,8 @@ function Marquee({ items }: { items: string[] }) {
   );
 }
 
-function FaqItem({
-  item,
-  open,
-  onToggle,
-}: {
-  item: (typeof faqs)[0];
-  open: boolean;
-  onToggle: () => void;
-}) {
-  return (
-    <div
-      className={`rounded-2xl border bg-card transition-colors duration-300 ${
-        open
-          ? "border-foreground/25"
-          : "border-border hover:border-foreground/20"
-      }`}
-    >
-      <button
-        type="button"
-        onClick={onToggle}
-        aria-expanded={open}
-        className="flex w-full items-center justify-between gap-4 px-5 py-5 text-left sm:px-6"
-      >
-        <span className="font-display text-base font-bold text-foreground sm:text-lg">
-          {item.q}
-        </span>
-        <span
-          className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full border transition-colors ${
-            open
-              ? "border-foreground bg-foreground text-background"
-              : "border-border text-muted-foreground"
-          }`}
-        >
-          {open ? <Minus className="h-4 w-4" /> : <Plus className="h-4 w-4" />}
-        </span>
-      </button>
-      <AnimatePresence initial={false}>
-        {open && (
-          <motion.div
-            initial={{ height: 0, opacity: 0 }}
-            animate={{ height: "auto", opacity: 1 }}
-            exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.3, ease: EASE }}
-            className="overflow-hidden"
-          >
-            <p className="px-5 pb-5 text-base leading-7 text-muted-foreground sm:px-6">
-              {item.a}
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </div>
-  );
-}
-
 /* ═════════════ Page ═════════════ */
 const Services = () => {
-  const [openFaq, setOpenFaq] = useState<number | null>(0);
-
   const whatsappUrl = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
     "Hi! I'd like to discuss a project with you.",
   )}`;
@@ -491,7 +454,7 @@ const Services = () => {
     "inline-flex items-center justify-center gap-2 rounded-xl border border-border px-7 py-3.5 text-sm font-semibold text-foreground transition-all duration-300 hover:-translate-y-0.5 hover:bg-secondary active:scale-[0.98]";
 
   return (
-    <div className="min-h-screen overflow-x-hidden bg-background">
+    <div className="min-h-screen overflow-x-clip bg-background">
       <Navbar />
 
       {/* ═══════════ HERO ═══════════ */}
@@ -519,7 +482,7 @@ const Services = () => {
               </motion.h1>
               <motion.p
                 variants={rise}
-                className="mt-6 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8"
+                className="mt-6 max-w-xl text-base leading-6 text-muted-foreground sm:text-lg sm:leading-8"
               >
                 From concept to launch, we provide end-to-end services covering
                 every part of building a successful digital product, with
@@ -614,404 +577,105 @@ const Services = () => {
       </section>
 
       {/* ═══════════ TECHNOLOGY MARQUEE ═══════════ */}
-      <section
-        aria-label="Technologies we work with"
-        className="border-y border-border bg-secondary/30 py-8 sm:py-10"
-      >
-        <p className="mb-6 text-center text-base font-medium text-muted-foreground">
-          Tools and technologies we ship with
-        </p>
+      <section aria-label="Technologies we work with" className="mx-3 mt-4 rounded-3xl bg-secondary py-8 sm:mx-5">
+        <p className="mb-5 text-center text-sm font-semibold leading-5 text-muted-foreground">Tools and technologies we ship with</p>
         <Marquee items={tools} />
       </section>
 
       {/* ═══════════ SERVICES ═══════════ */}
-      <section id="services" className="scroll-mt-20 py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
-          <SectionHeader
-            title="Everything you need to build and launch."
-            description="Choose a single service or combine them. Each one lists exactly what is covered."
-          />
-
-          <div className="space-y-6">
-            {services.map((s) => {
-              const Icon = s.icon;
-              return (
-                <Reveal key={s.number}>
-                  <article
-                    id={s.id}
-                    className="group scroll-mt-24 overflow-hidden rounded-2xl border border-border bg-card transition-all duration-300 hover:border-foreground/25 hover:shadow-sm"
-                  >
-                    <div className="grid lg:grid-cols-12">
-                      <div className="p-6 sm:p-8 lg:col-span-6 lg:p-10">
-                        <div className="mb-6 flex items-center justify-between">
-                          <div className="flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-secondary transition-colors duration-300 group-hover:border-foreground group-hover:bg-foreground">
-                            <Icon className="h-5 w-5 text-foreground transition-colors duration-300 group-hover:text-background" />
-                          </div>
-                          <span className="font-display text-base font-extrabold text-muted-foreground/60">
-                            {s.number} /{" "}
-                            {String(services.length).padStart(2, "0")}
-                          </span>
-                        </div>
-                        <h3 className="font-display text-2xl font-extrabold tracking-tight text-foreground sm:text-3xl">
-                          {s.title}
-                        </h3>
-                        <p className="mt-1.5 text-base font-semibold text-muted-foreground">
-                          {s.tagline}
-                        </p>
-                        <p className="mt-4 text-[15px] leading-7 text-muted-foreground sm:text-base">
-                          {s.description}
-                        </p>
-                        <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-                          <Link
-                            to={`/contact?service=${encodeURIComponent(s.title)}`}
-                            className={primaryBtn}
-                          >
-                            Book this service{" "}
-                            <ArrowUpRight className="h-4 w-4" />
-                          </Link>
-                          <a href="#pricing" className={ghostBtn}>
-                            See pricing
-                          </a>
-                        </div>
-                      </div>
-
-                      <div className="border-t border-border bg-secondary/40 p-6 sm:p-8 lg:col-span-6 lg:border-t-0 lg:border-l lg:p-10">
-                        <p className="mb-4 text-base font-bold text-foreground">
-                          What's included
-                        </p>
-                        <ul className="grid gap-3 sm:grid-cols-2">
-                          {s.features.map((f) => (
-                            <li
-                              key={f}
-                              className="flex items-start gap-3 rounded-xl border border-border/70 bg-background px-4 py-3 text-[15px] font-medium leading-6 text-foreground/90"
-                            >
-                              <CheckCircle2 className="mt-0.5 h-4 w-4 shrink-0 text-primary" />
-                              {f}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </article>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════ WHY US (dark) ═══════════ */}
-      <section className="relative overflow-hidden bg-foreground py-20 text-background sm:py-28">
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--background))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--background))_1px,transparent_1px)] bg-[size:80px_80px] opacity-[0.05]" />
-        <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
-          <SectionHeader
-            tone="dark"
-            title="Why businesses work with us."
-            description="One accountable team, honest communication and work that is built to last."
-          />
-          <div className="grid border-t border-l border-background/15 sm:grid-cols-2 lg:grid-cols-4">
-            {whyUs.map((item, i) => {
-              const Icon = item.icon;
-              return (
-                <Reveal key={item.title} delay={i * 0.08}>
-                  <div className="group h-full border-r border-b border-background/15 p-6 transition-colors duration-300 hover:bg-background/[0.05] sm:p-7">
-                    <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl border border-background/20 bg-background/10 transition-colors duration-300 group-hover:bg-background group-hover:text-foreground">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="font-display text-lg font-bold text-background">
-                      {item.title}
-                    </h3>
-                    <p className="mt-2 text-[15px] leading-7 text-background/75">
-                      {item.description}
-                    </p>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════ PROCESS ═══════════ */}
-      <section
-        id="process"
-        className="relative scroll-mt-20 overflow-hidden border-b border-border bg-secondary/40 py-20 sm:py-28"
-      >
-        <div className="relative mx-auto grid max-w-6xl gap-12 px-5 sm:px-6 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-5">
-            <div className="lg:sticky lg:top-28">
-              <Reveal>
-                <h2 className="font-display text-balance text-4xl font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
-                  A clear process, every time.
-                </h2>
-                <p className="mt-4 mb-8 max-w-md text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-                  Four phases, clear deliverables and regular check-ins. You
-                  always know what's happening, what's next and what we need
-                  from you.
-                </p>
-                <Link to="/contact" className={primaryBtn}>
-                  Start with Discovery <ArrowRight className="h-4 w-4" />
-                </Link>
-              </Reveal>
-            </div>
-          </div>
-
-          <div className="lg:col-span-7">
-            <ol className="relative">
-              <div className="absolute top-6 bottom-6 left-[27px] w-px bg-border" />
-              <motion.div
-                initial={{ scaleY: 0 }}
-                whileInView={{ scaleY: 1 }}
-                viewport={{ once: true, margin: "-80px" }}
-                transition={{ duration: 1.6, ease: EASE }}
-                className="absolute top-6 bottom-6 left-[27px] w-px origin-top bg-foreground"
-              />
-              {process.map((p, i) => (
-                <motion.li
-                  key={p.step}
-                  initial={{ opacity: 0, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: "-60px" }}
-                  transition={{ delay: i * 0.08, duration: 0.6 }}
-                  className="group relative flex gap-5 pb-6 last:pb-0 sm:gap-6"
-                >
-                  <div className="relative z-10 flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl border border-border bg-background transition-all duration-300 group-hover:border-foreground group-hover:bg-foreground">
-                    <span className="font-display text-sm font-extrabold text-foreground transition-colors duration-300 group-hover:text-background">
-                      {p.step}
-                    </span>
-                  </div>
-
-                  <div className="min-w-0 flex-1 rounded-2xl border border-border bg-card p-5 transition-all duration-300 hover:border-foreground/25 hover:shadow-sm sm:p-6">
-                    <div className="mb-3 flex items-center justify-between gap-3">
-                      <h3 className="font-display text-xl font-extrabold tracking-tight text-foreground sm:text-2xl">
-                        {p.title}
-                      </h3>
-                      <span className="shrink-0 rounded-full border border-border px-3 py-1 text-sm font-medium text-muted-foreground">
-                        {p.duration}
-                      </span>
-                    </div>
-                    <p className="mb-5 text-[15px] leading-7 text-muted-foreground">
-                      {p.description}
-                    </p>
-
-                    <div className="grid gap-5 border-t border-border pt-5 sm:grid-cols-2">
-                      <div>
-                        <p className="mb-3 text-sm font-bold text-foreground">
-                          What we do
-                        </p>
-                        <ul className="space-y-2.5">
-                          {p.activities.map((a) => (
-                            <li
-                              key={a}
-                              className="flex items-start gap-2.5 text-sm leading-6 text-foreground/85"
-                            >
-                              <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-foreground/50" />
-                              {a}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                      <div>
-                        <p className="mb-3 text-sm font-bold text-foreground">
-                          You get
-                        </p>
-                        <ul className="space-y-2.5">
-                          {p.deliverables.map((d) => (
-                            <li
-                              key={d}
-                              className="flex items-start gap-2.5 text-sm leading-6 text-foreground/85"
-                            >
-                              <CheckCircle2 className="mt-1 h-4 w-4 shrink-0 text-primary" />
-                              {d}
-                            </li>
-                          ))}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                </motion.li>
-              ))}
-            </ol>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════ PRICING ═══════════ */}
-      <section id="pricing" className="scroll-mt-20 py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
-          <SectionHeader
-            center
-            title="Clear pricing for every stage."
-            description="Transparent starting points. Every project is scoped to your goals before any work begins."
-          />
-
-          <div className="grid items-stretch gap-6 lg:grid-cols-3">
-            {pricing.map((tier, i) => (
-              <Reveal key={tier.name} delay={i * 0.1} className="h-full">
-                <div
-                  className={`relative flex h-full flex-col overflow-hidden rounded-2xl border transition-all duration-300 hover:-translate-y-1 ${
-                    tier.featured
-                      ? "border-foreground bg-foreground text-background shadow-sm lg:scale-[1.03]"
-                      : "border-border bg-card hover:border-foreground/40 hover:shadow-sm"
-                  }`}
-                >
-                  {tier.featured && (
-                    <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--background))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--background))_1px,transparent_1px)] bg-[size:40px_40px] opacity-[0.07] [mask-image:radial-gradient(ellipse_80%_50%_at_50%_0%,black,transparent)]" />
-                  )}
-
-                  {tier.featured && tier.badge && (
-                    <div className="absolute top-0 right-6 rounded-b-lg bg-background px-3 py-2 text-xs font-bold text-foreground">
-                      {tier.badge}
-                    </div>
-                  )}
-
-                  <div className="relative flex flex-1 flex-col p-6 sm:p-8">
-                    <p className="mb-5 text-base font-bold opacity-80">
-                      {tier.name}
-                    </p>
-                    <div className="mb-3">
-                      <span className="mb-1 block text-sm opacity-70">
-                        {tier.priceNote}
-                      </span>
-                      <div className="font-display text-4xl font-extrabold leading-none tracking-tight sm:text-5xl">
-                        {tier.price}
-                      </div>
-                    </div>
-                    <p className="mb-7 text-[15px] leading-7 opacity-75">
-                      {tier.description}
-                    </p>
-
-                    <div
-                      className={`mb-7 h-px w-full ${tier.featured ? "bg-background/15" : "bg-border"}`}
-                    />
-
-                    <ul className="mb-8 flex-1 space-y-3.5">
-                      {tier.features.map((f) => (
-                        <li
-                          key={f}
-                          className="flex items-center gap-3 text-[15px] opacity-90"
-                        >
-                          <CheckCircle2 className="h-4 w-4 shrink-0" />
-                          {f}
-                        </li>
-                      ))}
-                    </ul>
-
-                    <Link
-                      to={getPlanContactUrl(tier)}
-                      className={`inline-flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold transition-all active:scale-[0.98] ${
-                        tier.featured
-                          ? "bg-background text-foreground hover:bg-background/90"
-                          : "bg-foreground text-background hover:bg-foreground/90"
-                      }`}
-                    >
-                      {tier.cta} <ArrowUpRight className="h-4 w-4" />
-                    </Link>
-                  </div>
-                </div>
+      <section id="services" className="scroll-mt-20 py-20 text-foreground sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Head title="Everything you need to build and launch." text="Choose a single service or combine them." />
+          <div className="grid gap-5 lg:grid-cols-6">
+            {services.map((s, i) => (
+              <Reveal key={s.number} className={i < 2 ? "lg:col-span-3" : "lg:col-span-2"}>
+                <article id={s.id} className="flex h-full scroll-mt-24 flex-col rounded-3xl border border-border bg-card p-7 transition-colors hover:border-foreground sm:p-8">
+                  <s.icon className="h-5 w-5" strokeWidth={1.5} />
+                  <h3 className="mt-6 font-display text-2xl font-black">{s.title}</h3>
+                  <p className="mt-2 text-sm font-semibold leading-5">{s.tagline}</p>
+                  <p className="mt-3 text-base leading-5 text-muted-foreground">{s.description}</p>
+                  <ul className="my-6 flex flex-1 flex-wrap content-start gap-2">
+                    {s.features.map((f) => <li key={f} className="rounded-full bg-secondary px-3 py-1.5 text-sm leading-5">{f}</li>)}
+                  </ul>
+                  <Link to={"/contact?service=" + encodeURIComponent(s.title)} className="inline-flex items-center justify-center gap-2 rounded-xl bg-foreground px-6 py-3 text-sm font-semibold text-background">
+                    Book this service <ArrowUpRight className="h-4 w-4" />
+                  </Link>
+                </article>
               </Reveal>
             ))}
           </div>
+        </div>
+      </section>
 
-          <Reveal className="mt-12 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-muted-foreground sm:text-base">
-            <span className="font-bold text-foreground">
-              Every project includes
-            </span>
-            {["Kickoff call", "Regular check-ins", "Launch support"].map(
-              (item) => (
-                <span key={item} className="inline-flex items-center gap-2">
-                  <CheckCircle2 className="h-4 w-4 text-primary" />
-                  {item}
-                </span>
-              ),
-            )}
-          </Reveal>
+      {/* ═══════════ WHY US ═══════════ */}
+      <section className="mx-3 mb-4 rounded-3xl bg-foreground py-20 text-background sm:mx-5 sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Head title="Why businesses work with us." text="One accountable team, honest communication and work built to last." />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {whyUs.map((item) => (
+              <div key={item.title} className="rounded-2xl bg-background p-7 text-foreground">
+                <item.icon className="h-5 w-5" strokeWidth={1.5} />
+                <h3 className="mt-6 font-display text-lg font-bold">{item.title}</h3>
+                <p className="mt-2 text-base leading-5 text-muted-foreground">{item.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <ProcessSection />
+
+      {/* ═══════════ PRICING ═══════════ */}
+      <section id="pricing" className="scroll-mt-20 py-20 text-foreground sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Head title="Clear pricing for every stage." text="Transparent starting points. Every project is scoped to your goals before work begins." />
+          <div className="grid gap-5 lg:grid-cols-3">
+            {pricing.map((tier) => (
+              <div key={tier.name} className={"flex flex-col rounded-3xl p-8 " + (tier.featured ? "bg-foreground text-background" : "bg-secondary")}>
+                <div className="flex items-center justify-between gap-3">
+                  <h3 className="font-display text-xl font-bold">{tier.name}</h3>
+                  {tier.badge && <span className="rounded-full bg-background px-3 py-1 text-xs font-bold text-foreground">{tier.badge}</span>}
+                </div>
+                <p className="mt-6 text-sm leading-5 opacity-70">{tier.priceNote}</p>
+                <p className="mt-1 font-display text-5xl font-black">{tier.price}</p>
+                <p className="mt-4 text-base leading-5 opacity-75">{tier.description}</p>
+                <ul className="my-8 flex-1 space-y-3">
+                  {tier.features.map((f) => <li key={f} className="flex gap-3 text-sm leading-5"><CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />{f}</li>)}
+                </ul>
+                <Link to={getPlanContactUrl(tier)} className={"inline-flex items-center justify-center gap-2 rounded-xl py-3.5 text-sm font-bold " + (tier.featured ? "bg-background text-foreground" : "bg-foreground text-background")}>
+                  {tier.cta} <ArrowUpRight className="h-4 w-4" />
+                </Link>
+              </div>
+            ))}
+          </div>
+          <p className="mt-8 text-sm font-medium leading-5 text-muted-foreground">Every project includes a kickoff call, regular check-ins and launch support.</p>
         </div>
       </section>
 
       {/* ═══════════ FAQ ═══════════ */}
-      <section
-        id="faq"
-        className="scroll-mt-20 border-y border-border bg-secondary/40 py-20 sm:py-28"
-      >
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-6 lg:grid-cols-12 lg:gap-16">
-          <div className="lg:col-span-4">
-            <div className="lg:sticky lg:top-28">
-              <Reveal>
-                <h2 className="font-display text-balance text-4xl font-extrabold leading-[1.08] tracking-tight text-foreground sm:text-5xl">
-                  Good questions.
-                </h2>
-                <p className="mt-4 text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-                  Quick answers to what clients ask us most. Can't find yours?
-                  Send us a message.
-                </p>
-                <Link
-                  to="/contact"
-                  className="group mt-6 inline-flex items-center gap-1.5 border-b border-foreground/30 pb-0.5 text-base font-semibold text-foreground transition-all hover:border-foreground"
-                >
-                  Ask a question
-                  <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-                </Link>
-              </Reveal>
-            </div>
-          </div>
-
-          <div className="space-y-3 lg:col-span-8">
-            {faqs.map((item, i) => (
-              <Reveal key={item.q} delay={i * 0.05}>
-                <FaqItem
-                  item={item}
-                  open={openFaq === i}
-                  onToggle={() => setOpenFaq(openFaq === i ? null : i)}
-                />
-              </Reveal>
+      <section id="faq" className="scroll-mt-20 pb-20 text-foreground sm:pb-28">
+        <div className="mx-auto grid max-w-6xl gap-6 px-5 sm:px-8 lg:grid-cols-[1fr_1.6fr]">
+          <Head title="Good questions." text="Quick answers to what clients ask us most." />
+          <div className="space-y-3">
+            {faqs.map((item) => (
+              <details key={item.q} className="group rounded-2xl bg-secondary p-5">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 font-display text-lg font-bold">
+                  {item.q}<Plus className="h-4 w-4 shrink-0 transition-transform group-open:rotate-45" />
+                </summary>
+                <p className="mt-3 text-base leading-6 text-muted-foreground">{item.a}</p>
+              </details>
             ))}
           </div>
         </div>
       </section>
 
       {/* ═══════════ CTA ═══════════ */}
-      <section className="relative overflow-hidden bg-foreground py-20 text-background sm:py-28">
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--background))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--background))_1px,transparent_1px)] bg-[size:64px_64px] opacity-[0.06] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_50%,black,transparent)]" />
-        <div className="pointer-events-none absolute -top-20 -left-20 h-72 w-72 rounded-full bg-background/10 blur-3xl" />
-        <div className="pointer-events-none absolute -right-20 -bottom-20 h-96 w-96 rounded-full bg-background/10 blur-3xl" />
-
-        <div className="relative mx-auto max-w-3xl px-5 text-center sm:px-6">
-          <Reveal>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-background/20 bg-background/5 px-4 py-1.5 backdrop-blur">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              <span className="text-sm font-medium text-background/85">
-                Available for new projects
-              </span>
-            </div>
-            <h2 className="font-display text-balance text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-              Let's build something real.
-            </h2>
-            <p className="mx-auto mt-5 mb-10 max-w-md text-base leading-7 text-background/75 sm:text-lg sm:leading-8">
-              Tell us what you're working on. We'll get back within 24 hours
-              with a clear path forward.
-            </p>
-            <div className="flex flex-col justify-center gap-3 sm:flex-row">
-              <Link
-                to="/contact"
-                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-background px-8 py-3.5 text-sm font-bold text-foreground transition-all hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.98]"
-              >
-                Start a Project
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </Link>
-              <a
-                href={whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-background/30 px-8 py-3.5 text-sm font-bold text-background transition-all hover:-translate-y-0.5 hover:border-background/60 hover:bg-background/10 active:scale-[0.98]"
-              >
-                <WhatsAppIcon className="h-4 w-4" /> Chat on WhatsApp
-              </a>
-            </div>
-          </Reveal>
+      <section className="mx-3 mb-5 rounded-3xl bg-foreground px-5 py-20 text-center text-background sm:mx-5">
+        <h2 className="font-display text-balance text-4xl font-black tracking-tight sm:text-5xl">Let's build something real.</h2>
+        <p className="mx-auto mt-4 max-w-md text-base leading-5 opacity-75">Tell us what you're working on. We'll get back within 24 hours with a clear path forward.</p>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link to="/contact" className="inline-flex items-center justify-center gap-2 rounded-xl bg-background px-8 py-3.5 text-sm font-bold text-foreground">Start a project <ArrowUpRight className="h-4 w-4" /></Link>
+          <a href={whatsappUrl} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl border border-background/40 px-8 py-3.5 text-sm font-bold"><WhatsAppIcon className="h-4 w-4" /> Chat on WhatsApp</a>
         </div>
       </section>
 

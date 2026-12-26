@@ -126,7 +126,7 @@ export default function CourseSections({
               Courses &{" "}
               <span className="text-muted-foreground">Mentorship Program.</span>
             </h1>
-            <p className="mb-8 max-w-xl text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
+            <p className="mb-8 max-w-xl text-base leading-6 text-muted-foreground sm:text-lg sm:leading-8">
               Hands-on, project-based tracks taught by the same team building
               products in production. Cohorts open soon, book your spot to be
               first in line.
@@ -232,7 +232,7 @@ export default function CourseSections({
                   <h3 className="mt-5 font-display text-2xl font-black">
                     {course.title}
                   </h3>
-                  <p className="mt-2 leading-7 text-muted-foreground">
+                  <p className="mt-2 leading-6 text-muted-foreground">
                     {course.desc}
                   </p>
                   <ul className="my-6 flex flex-1 flex-wrap content-start gap-2">
@@ -286,7 +286,7 @@ export default function CourseSections({
               >
                 <Icon className="h-5 w-5" strokeWidth={1.5} />
                 <h3 className="mt-5 font-display text-xl font-bold">{title}</h3>
-                <p className="mt-2 leading-7 text-muted-foreground">
+                <p className="mt-2 leading-6 text-muted-foreground">
                   {description}
                 </p>
               </div>
@@ -307,7 +307,7 @@ export default function CourseSections({
                 <h3 className="mt-8 font-display text-xl font-bold">
                   {s.title}
                 </h3>
-                <p className="mt-2 leading-7 text-muted-foreground">
+                <p className="mt-2 leading-6 text-muted-foreground">
                   {s.description}
                 </p>
               </li>
@@ -326,7 +326,7 @@ export default function CourseSections({
                   {q}
                   <Plus className="h-4 w-4 shrink-0 transition-transform group-open:rotate-45" />
                 </summary>
-                <p className="mt-3 leading-7 text-muted-foreground">{a}</p>
+                <p className="mt-3 leading-6 text-muted-foreground">{a}</p>
               </details>
             ))}
           </div>
@@ -339,7 +339,7 @@ export default function CourseSections({
         <h2 className="font-display text-balance text-4xl font-black sm:text-5xl">
           Ready to start learning?
         </h2>
-        <p className="mx-auto mt-4 max-w-md leading-7 opacity-70">
+        <p className="mx-auto mt-4 max-w-md leading-6 opacity-70">
           Join the waitlist to hear first when the next cohort opens.
         </p>
         <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">

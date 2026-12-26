@@ -1,0 +1,189 @@
+import { readFileSync, writeFileSync } from "node:fs";
+
+const file = process.argv[2] ?? "src/pages/About.tsx";
+const raw = readFileSync(file, "utf8");
+let s = raw.replace(/\r\n/g, "\n");
+const find = (t) => {
+  const i = s.indexOf(t);
+  if (i < 0) throw new Error(`Could not find "${t}". Nothing changed.`);
+  return i;
+};
+const cutIf = (a, b) => {
+  const i = s.indexOf(a), j = s.indexOf(b);
+  if (i >= 0 && j > i) s = s.slice(0, i) + s.slice(j);
+};
+
+const helpers = String.raw`function Title({ title, text }: { title: string; text?: string }) {
+  return (
+    <div className="max-w-xl">
+      <h2 className="font-display text-balance text-4xl font-black leading-tight tracking-tight sm:text-5xl">{title}</h2>
+      {text && <p className="mt-4 text-base leading-5 opacity-70">{text}</p>}
+    </div>
+  );
+}
+
+/* Pick a client to read the case summary */
+function ClientWork() {
+  const [active, setActive] = useState(0);
+  const e = engagements[active];
+  return (
+    <div className="mt-10 grid gap-4 lg:grid-cols-[1fr_1.6fr]">
+      <div className="flex flex-col gap-2">
+        {engagements.map((item, i) => (
+          <button key={item.client} type="button" aria-pressed={active === i} onClick={() => setActive(i)}
+            className={"rounded-2xl px-5 py-4 text-left transition-colors " + (active === i ? "bg-foreground text-background" : "bg-secondary text-foreground hover:bg-secondary/70")}>
+            <span className="block font-display font-bold leading-5">{item.client}</span>
+            <span className="mt-1 block text-sm leading-5 opacity-70">{item.sector}</span>
+          </button>
+        ))}
+      </div>
+      <article aria-live="polite" className="flex flex-col rounded-3xl border border-border bg-card p-7 text-foreground sm:p-10">
+        <h3 className="font-display text-3xl font-black">{e.client}</h3>
+        <p className="mt-5 text-base leading-5 text-muted-foreground">{e.description}</p>
+        <dl className="mt-8 grid gap-3 sm:grid-cols-3">
+          {[["Sector", e.sector], ["Region", e.region], ["Year", e.status]].map(([k, v]) => (
+            <div key={k} className="rounded-2xl bg-secondary p-4">
+              <dt className="text-sm leading-5 text-muted-foreground">{k}</dt>
+              <dd className="mt-1 font-semibold leading-5">{v}</dd>
+            </div>
+          ))}
+        </dl>
+        <h4 className="mt-8 mb-4 text-sm font-bold">What we delivered</h4>
+        <ul className="grid flex-1 content-start gap-3 sm:grid-cols-2">
+          {e.scope.map((x) => <li key={x} className="flex gap-2 text-sm leading-5"><CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />{x}</li>)}
+        </ul>
+        <Link to="/projects" className="mt-8 inline-flex w-fit items-center gap-2 rounded-xl bg-foreground px-6 py-3 text-sm font-semibold text-background">View all projects <ArrowUpRight className="h-4 w-4" /></Link>
+      </article>
+    </div>
+  );
+}
+
+`;
+
+const body = String.raw`{/* ═══════════ CLIENT MARQUEE ═══════════ */}
+      <section aria-label="Companies we've worked with" className="mx-auto max-w-6xl px-5 pt-14 sm:px-8">
+        <p className="mb-5 text-sm font-semibold leading-5 text-muted-foreground">Organisations we have worked with</p>
+        <ul className="grid grid-cols-2 gap-3 md:grid-cols-3">
+          {trustedBy.map((name) => <li key={name} className="flex items-center justify-center rounded-2xl bg-secondary px-4 py-6 text-center font-display text-sm font-bold leading-5">{name}</li>)}
+        </ul>
+      </section>
+
+      {/* ═══════════ COMPANY OVERVIEW ═══════════ */}
+      <section className="py-20 sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <div className="grid gap-8 lg:grid-cols-2 lg:gap-16">
+            <Title title="Who we are." />
+            <div className="space-y-4 text-base leading-5 text-muted-foreground sm:text-lg sm:leading-5">
+              <p>{COMPANY} is a multidisciplinary team of designers and engineers. We work with founders and product teams who need a partner to think through the problem, design the solution and build it properly.</p>
+              <p>Strategy, design and development sit in one team, so what gets designed is what gets built.</p>
+              <p>We are remote-first, serving clients in Africa, Europe and Australia through regular check-ins and written updates.</p>
+            </div>
+          </div>
+          <div className="mt-12 grid gap-4 md:grid-cols-2">
+            {principles.map((p, i) => (
+              <div key={p.title} className={"rounded-3xl p-8 sm:p-10 " + (i === 0 ? "bg-foreground text-background" : "bg-secondary")}>
+                <h3 className="font-display text-2xl font-black">{p.title}</h3>
+                <p className="mt-4 text-base leading-5 opacity-75">{p.description}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════ SERVICES ═══════════ */}
+      <section className="mx-3 rounded-3xl bg-foreground py-20 text-background sm:mx-5 sm:py-28">
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-[1fr_1.4fr] lg:gap-16">
+          <div className="h-fit lg:sticky lg:top-28">
+            <Title title="What we do." text="Five services that take a product from first idea to a supported release." />
+            <Link to="/services" className="mt-8 inline-flex items-center gap-2 rounded-xl bg-background px-6 py-3 text-sm font-semibold text-foreground">View all services <ArrowUpRight className="h-4 w-4" /></Link>
+          </div>
+          <div className="space-y-4">
+            {offerings.map((o) => (
+              <Reveal key={o.title}>
+                <div className="flex gap-5 rounded-2xl bg-background p-7 text-foreground">
+                  <o.icon className="mt-1 h-5 w-5 shrink-0" strokeWidth={1.5} />
+                  <div>
+                    <h3 className="font-display text-xl font-bold">{o.title}</h3>
+                    <p className="mt-2 text-base leading-5 text-muted-foreground">{o.description}</p>
+                  </div>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════ CLIENT WORK ═══════════ */}
+      <section className="py-20 sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Title title="Selected client work." text="Choose a client to see the sector and what we delivered." />
+          <ClientWork />
+        </div>
+      </section>
+
+      {/* ═══════════ HOW WE WORK ═══════════ */}
+      <section className="mx-3 rounded-3xl bg-secondary py-20 sm:mx-5 sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Title title="How we work." text="Design and engineering working together, from idea to launch." />
+          <div className="mt-10 grid gap-4 md:grid-cols-3">
+            {approach.map((a, i) => (
+              <div key={a.title} className="rounded-2xl bg-background p-8">
+                <p className="text-sm font-semibold leading-5 text-muted-foreground">Phase {i + 1}</p>
+                <h3 className="mt-2 font-display text-2xl font-black">{a.title}</h3>
+                <p className="mt-3 text-base leading-5 text-muted-foreground">{a.description}</p>
+                <ul className="mt-6 space-y-3">
+                  {a.tags.map((t) => <li key={t} className="flex gap-2 text-sm font-medium leading-5"><CheckCircle2 className="h-4 w-4 shrink-0" strokeWidth={1.5} />{t}</li>)}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════ CAPABILITIES ═══════════ */}
+      <section className="py-20 sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Title title="Capabilities and tools." text="What we use to take products from first sketch to production." />
+          <div className="mt-10 space-y-3">
+            {skillGroups.map((g) => (
+              <div key={g.label} className="grid gap-4 rounded-2xl border border-border bg-card p-7 lg:grid-cols-[0.6fr_1.2fr_1.4fr] lg:items-center">
+                <h3 className="font-display text-xl font-bold">{g.label}</h3>
+                <p className="text-base leading-5 text-muted-foreground">{g.description}</p>
+                <div className="flex flex-wrap gap-2 lg:justify-end">
+                  {g.skills.map((x) => <span key={x} className="rounded-full bg-secondary px-3 py-1.5 text-sm leading-5">{x}</span>)}
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ═══════════ CTA ═══════════ */}
+      <section className="mx-3 mb-5 rounded-3xl bg-foreground py-16 text-background sm:mx-5 sm:py-20">
+        <div className="mx-auto flex max-w-6xl flex-col gap-8 px-5 sm:px-8 lg:flex-row lg:items-center lg:justify-between">
+          <Title title="Let's talk about your product." text="Tell us what you are building. We reply within 24 hours with a clear next step." />
+          <div className="flex shrink-0 flex-col gap-3 sm:flex-row">
+            <Link to="/contact" className="inline-flex items-center justify-center gap-2 rounded-xl bg-background px-7 py-3.5 text-sm font-bold text-foreground">Get in touch <ArrowUpRight className="h-4 w-4" /></Link>
+            <BookCallSheet trigger={<button type="button" className="inline-flex items-center justify-center gap-2 rounded-xl border border-background/40 px-7 py-3.5 text-sm font-bold"><CalendarIcon className="h-4 w-4" /> Book a call</button>} />
+          </div>
+        </div>
+      </section>
+
+      `;
+
+const start = s.lastIndexOf("{/*", find(" CLIENT MARQUEE "));
+s = s.slice(0, start) + body + s.slice(find("<Footer />"));
+cutIf("function SectionHeader", "function Marquee");
+cutIf("function Marquee", "/* ═════════════ Data");
+cutIf("const values", "const skillGroups");
+const page = find("/* ═════════════ Page");
+s = s.slice(0, page) + helpers + s.slice(page);
+for (const line of ["  Trophy,\n", "  Users,\n", "  MessageSquare,\n", "  Layers,\n", "  Globe2,\n"]) s = s.replace(line, "");
+s = s.replace('import type { ReactNode } from "react";', 'import { useState, type ReactNode } from "react";')
+  .replace("motion, useReducedMotion, type Variants", "motion, type Variants")
+  .replace("min-h-screen overflow-x-hidden", "min-h-screen overflow-x-clip")
+  .replace("SUPERSONIC DYAMIC", "SUPERSONIC DYNAMIC");
+
+writeFileSync(file + ".backup", raw);
+writeFileSync(file, s);
+console.log(`Updated ${file}. Original saved as ${file}.backup`);

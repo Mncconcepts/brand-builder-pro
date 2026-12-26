@@ -49,7 +49,7 @@ export function Heading({
       </h2>
       {text && (
         <p
-          className={`mt-4 max-w-2xl text-lg leading-7 opacity-70 ${left ? "" : "mx-auto"}`}
+          className={`mt-4 max-w-2xl text-lg leading-5 opacity-70 ${left ? "" : "mx-auto"}`}
         >
           {text}
         </p>
@@ -131,7 +131,7 @@ function Features({ items, cols }: { items: Item[]; cols: string }) {
         >
           <IconBox icon={Icon} />
           <h3 className="mt-5 font-display text-xl font-bold">{name}</h3>
-          <p className="mt-2 leading-7 text-muted-foreground">{text}</p>
+          <p className="mt-2 leading-5 text-muted-foreground">{text}</p>
         </div>
       ))}
     </div>
@@ -147,7 +147,7 @@ function Columns({ items }: { items: string[][] }) {
           className={`rounded-2xl p-8 ${i === 0 ? "bg-foreground text-background" : "bg-secondary text-foreground"}`}
         >
           <h3 className="font-display text-xl font-bold">{name}</h3>
-          <p className="mt-3 leading-7 opacity-75">{text}</p>
+          <p className="mt-3 leading-5 opacity-75">{text}</p>
         </div>
       ))}
     </div>
@@ -330,7 +330,7 @@ export function CompanyAndServices({
                 <h3 className="font-display text-2xl font-extrabold">
                   {s.title}
                 </h3>
-                <p className="mt-2 mb-6 leading-7 text-muted-foreground">
+                <p className="mt-2 mb-6 leading-5 text-muted-foreground">
                   {s.desc}
                 </p>
                 <div className="mb-8 flex-1 rounded-xl bg-secondary p-5">
@@ -389,7 +389,7 @@ export function ProcessAndWork() {
                   <h3 className="mt-1 font-display text-xl font-extrabold">
                     {name}
                   </h3>
-                  <p className="mt-2 leading-7 text-muted-foreground">{text}</p>
+                  <p className="mt-2 leading-5 text-muted-foreground">{text}</p>
                 </li>
               ))}
             </ol>
@@ -423,7 +423,7 @@ export function ProcessAndWork() {
                       <h3 className="font-display text-xl font-bold">{name}</h3>
                       <ArrowUpRight className="h-5 w-5 shrink-0" />
                     </div>
-                    <p className="mt-2 leading-7 text-muted-foreground">
+                    <p className="mt-2 leading-5 text-muted-foreground">
                       {text}
                     </p>
                   </div>
@@ -469,7 +469,7 @@ export function Training({
               className="flex flex-col rounded-3xl border border-border bg-card p-6 sm:p-9"
             >
               <h3 className="font-display text-3xl font-black">{c.title}</h3>
-              <p className="mt-3 leading-7 text-muted-foreground">{c.desc}</p>
+              <p className="mt-3 leading-5 text-muted-foreground">{c.desc}</p>
               <dl className="my-6 grid grid-cols-2 gap-3 text-sm">
                 {[
                   ["Level", c.level],
@@ -578,7 +578,7 @@ export function Faq() {
                 strokeWidth={1.5}
               />
             </summary>
-            <p className="mt-3 leading-7 text-muted-foreground">{a}</p>
+            <p className="mt-3 leading-5 text-muted-foreground">{a}</p>
           </details>
         ))}
       </div>
