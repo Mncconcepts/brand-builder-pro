@@ -1,17 +1,19 @@
-import { useState, useEffect } from "react";
-import { format } from "date-fns";
 import {
-  CalendarIcon,
-  Clock,
-  Mail,
-  User,
-  MessageSquare,
-  X,
+  useState,
+  type FormEvent,
+  type ReactElement,
+  type ReactNode,
+} from "react";
+import { addDays, format, startOfDay } from "date-fns";
+import {
+  ArrowLeft,
+  CalendarDays,
   CheckCircle2,
+  Clock,
+  Globe,
 } from "lucide-react";
 import { z } from "zod";
 import { useForm as useFormspree } from "@formspree/react";
-import { motion, AnimatePresence } from "framer-motion";
 
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
@@ -20,247 +22,256 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { Calendar } from "@/components/ui/calendar";
 import {
-  Popover,
-  PopoverContent,
-  PopoverTrigger,
-} from "@/components/ui/popover";
-import {
-  Select,
-  SelectContent,
-  SelectItem,
-  SelectTrigger,
-  SelectValue,
-} from "@/components/ui/select";
-import { useToast } from "@/hooks/use-toast";
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
-interface BookCallSheetProps {
-  trigger: React.ReactNode;
-}
-
+const TIME_ZONE = "West Africa Time (GMT+1)";
 const TIME_SLOTS = [
-  "09:00", "09:30", "10:00", "10:30", "11:00", "11:30",
-  "13:00", "13:30", "14:00", "14:30", "15:00", "15:30",
-  "16:00", "16:30", "17:00", "17:30", "18:00", "18:30", "19:00",
+  "09:00",
+  "09:30",
+  "10:00",
+  "10:30",
+  "11:00",
+  "11:30",
+  "13:00",
+  "13:30",
+  "14:00",
+  "14:30",
+  "15:00",
+  "15:30",
+  "16:00",
+  "16:30",
+  "17:00",
+  "17:30",
+  "18:00",
+  "18:30",
+  "19:00",
 ];
 
-const noEmojiRegex = /^[a-zA-Z0-9\s\-,._@]+$/;
-
-const bookingSchema = z.object({
-  name: z
-    .string()
-    .trim()
-    .min(2, "Please enter a valid name")
-    .regex(noEmojiRegex, "Name contains unsupported characters"),
-  email: z
-    .string()
-    .trim()
-    .email("Please enter a valid email address")
-    .regex(noEmojiRegex, "Email contains unsupported characters"),
-  date: z.date({ required_error: "Please select a date" }),
-  time: z.string().min(1, "Please select a time slot"),
-  notes: z.string().trim().optional(),
+const schema = z.object({
+  name: z.string().trim().min(2, "Please enter your full name"),
+  email: z.string().trim().email("Please enter a valid email address"),
+  notes: z.string().trim().max(1000, "Please keep this under 1,000 characters"),
 });
 
-const BookCallSheet = ({ trigger }: BookCallSheetProps) => {
-  const { toast } = useToast();
-  const [open, setOpen] = useState(false);
-  const [name, setName] = useState("");
-  const [email, setEmail] = useState("");
-  const [date, setDate] = useState<Date | undefined>();
+type Fields = z.infer<typeof schema>;
+
+function BookingFlow({ onClose }: { onClose: () => void }) {
+  const [state, submit] = useFormspree("xqewyonl");
+  const [step, setStep] = useState<1 | 2>(1);
+  const [date, setDate] = useState<Date>();
   const [time, setTime] = useState("");
-  const [notes, setNotes] = useState("");
-  const [formspreeState, submitToFormspree] = useFormspree("xqewyonl");
+  const [fields, setFields] = useState({ name: "", email: "", notes: "" });
+  const [errors, setErrors] = useState<Partial<Record<keyof Fields, string>>>(
+    {},
+  );
+  const [attempted, setAttempted] = useState(false);
 
-  useEffect(() => {
-    if (open) document.body.style.overflow = "hidden";
-    else document.body.style.overflow = "";
-    return () => { document.body.style.overflow = ""; };
-  }, [open]);
+  const slot =
+    date && time ? `${format(date, "EEEE, d MMMM yyyy")} at ${time}` : "";
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
-    const result = bookingSchema.safeParse({ name, email, date, time, notes });
-
+    const result = schema.safeParse(fields);
     if (!result.success) {
-      toast({
-        title: "Validation Error",
-        description: result.error.errors[0]?.message,
-        variant: "destructive",
+      const f = result.error.flatten().fieldErrors;
+      setErrors({
+        name: f.name?.[0],
+        email: f.email?.[0],
+        notes: f.notes?.[0],
       });
       return;
     }
-
-    const dateStr = format(result.data.date, "PPP");
-    await submitToFormspree({
+    setErrors({});
+    await submit({
       name: result.data.name,
       email: result.data.email,
-      date: dateStr,
-      time: result.data.time,
+      date: format(date!, "PPP"),
+      time: `${time} ${TIME_ZONE}`,
       notes: result.data.notes || "N/A",
     });
+    setAttempted(true);
   };
 
-  return (
-    <>
-      <div onClick={() => setOpen(true)} className="cursor-pointer contents">
-        {trigger}
+  const field = (
+    key: keyof Fields,
+    label: string,
+    control: (props: object) => ReactNode,
+  ) => (
+    <div className="space-y-2">
+      <Label htmlFor={key}>{label}</Label>
+      {control({
+        id: key,
+        value: fields[key],
+        onChange: (e: { target: { value: string } }) =>
+          setFields((f) => ({ ...f, [key]: e.target.value })),
+        "aria-invalid": !!errors[key],
+        className: "rounded-xl",
+      })}
+      {errors[key] && (
+        <p role="alert" className="text-sm text-destructive">
+          {errors[key]}
+        </p>
+      )}
+    </div>
+  );
+
+  if (state.succeeded) {
+    return (
+      <div className="p-10 text-center md:col-span-2">
+        <CheckCircle2 className="mx-auto h-12 w-12" strokeWidth={1.5} />
+        <h3 className="mt-5 font-display text-2xl font-black">
+          Request received
+        </h3>
+        <p className="mx-auto mt-3 max-w-sm text-muted-foreground">
+          You asked for {slot} ({TIME_ZONE}). We will email {fields.email} to
+          confirm.
+        </p>
+        <Button
+          onClick={onClose}
+          className="mt-7 h-11 rounded-xl bg-foreground px-10 text-background hover:bg-foreground/90"
+        >
+          Done
+        </Button>
       </div>
+    );
+  }
 
-      <AnimatePresence>
-        {open && (
-          <div className="fixed inset-0 z-[100] flex items-center justify-center p-4 overflow-hidden bg-background/30 backdrop-blur-md">
-            
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={() => setOpen(false)}
-              className="absolute inset-0 bg-black/40 dark:bg-black/60"
+  const primary =
+    "h-11 w-full rounded-xl bg-foreground text-background hover:bg-foreground/90";
+
+  return (
+    <div className="p-6 sm:p-8">
+      <p className="text-sm font-medium text-muted-foreground">
+        Step {step} of 2
+      </p>
+      <h3 className="mt-1 mb-5 font-display text-xl font-bold">
+        {step === 1 ? "Choose a date and time" : "Your details"}
+      </h3>
+
+      {step === 1 ? (
+        <div className="space-y-5">
+          <div className="flex justify-center rounded-2xl border border-border">
+            <Calendar
+              mode="single"
+              selected={date}
+              onSelect={setDate}
+              disabled={(d) =>
+                d < addDays(startOfDay(new Date()), 1) ||
+                d.getDay() === 0 ||
+                d.getDay() === 6
+              }
             />
-
-            <motion.div
-              initial={{ y: 15, opacity: 0, scale: 0.98 }}
-              animate={{ y: 0, opacity: 1, scale: 1 }}
-              exit={{ y: 15, opacity: 0, scale: 0.98 }}
-              transition={{ duration: 0.4, ease: [0.16, 1, 0.3, 1] }}
-              className="relative z-[105] pointer-events-auto w-full max-w-[460px] mx-auto bg-card border border-border/80 shadow-2xl rounded-2xl overflow-hidden"
-            >
-              <AnimatePresence mode="wait">
-                {formspreeState.succeeded ? (
-                  <motion.div
-                    initial={{ opacity: 0, scale: 0.96 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    className="p-10 text-center space-y-6"
-                  >
-                    <div className="mx-auto w-14 h-14 bg-foreground text-background rounded-full flex items-center justify-center">
-                      <CheckCircle2 className="w-6 h-6 stroke-[2.5]" />
-                    </div>
-                    <div className="space-y-2">
-                      <h3 className="font-display text-2xl font-bold text-foreground">Request Lodged.</h3>
-                      <p className="text-muted-foreground text-sm leading-relaxed">
-                        Thank you, <span className="text-foreground font-semibold">{name}</span>. Check your inbox for confirmation.
-                      </p>
-                    </div>
-                    <Button onClick={() => setOpen(false)} className="w-full h-11 bg-foreground text-background rounded-xl font-bold">
-                      Dismiss View
-                    </Button>
-                  </motion.div>
-                ) : (
-                  <div className="flex pt-10 flex-col z-99 max-h-[90vh]">
-                    <div className="p-6 border-b border-border/50 flex items-start justify-between bg-card">
-                      <div className="space-y-1">
-                        <h2 className="text-xl mr-10 font-bold text-foreground tracking-tight">Book Strategy Call</h2>
-                        <p className="text-xs text-muted-foreground font-medium">Select your preferred date and time.</p>
-                      </div>
-                      <Button
-                        variant="ghost" size="icon" onClick={() => setOpen(false)}
-                        className="rounded-xl h-8 w-8 bg-secondary/80 dark:bg-secondary/40 border border-border/30 hover:bg-muted text-foreground"
-                      >
-                        <X className="h-3.5 w-3.5 stroke-[2.5]" />
-                      </Button>
-                    </div>
-
-                    <form onSubmit={handleSubmit} className="p-6 space-y-5 overflow-y-auto bg-card/20">
-                      <div className="space-y-4">
-                        <div className="space-y-1.5">
-                          <Label htmlFor="name" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                            <User className="w-3 h-3 text-[8px]"  /> Full Name
-                          </Label>
-                          <Input
-                            id="name" required placeholder="" value={name}
-                            onChange={(e) => setName(e.target.value)}
-                            className="h-11 rounded-xl bg-secondary/30 border-border/60 text-foreground"
-                          />
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <Label htmlFor="email" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                            <Mail className="w-3 h-3" /> Email Address
-                          </Label>
-                          <Input
-                            id="email" required type="email" placeholder="" value={email}
-                            onChange={(e) => setEmail(e.target.value)}
-                            className="h-11 rounded-xl bg-secondary/30 border-border/60 text-foreground"
-                          />
-                        </div>
-
-                        <div className="grid grid-cols-2 gap-3.5">
-                          <div className="space-y-1.5">
-                            <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                              <CalendarIcon className="w-3 h-3" /> Date
-                            </Label>
-                            <Popover>
-                              <PopoverTrigger asChild>
-                                <Button
-                                  variant="outline"
-                                  className={cn(
-                                    "w-full h-11 rounded-xl justify-start font-medium text-xs bg-secondary/30 border-border/60 text-foreground",
-                                    !date && "text-muted-foreground/60",
-                                  )}
-                                >
-                                  {date ? format(date, "MMM d, yyyy") : "Pick date"}
-                                </Button>
-                              </PopoverTrigger>
-                              {/* FIXED: High Z-Index for Popover */}
-                              <PopoverContent className="w-auto p-0 z-[110] rounded-2xl border border-border shadow-xl" align="start">
-                                <Calendar
-                                  mode="single" selected={date} onSelect={setDate}
-                                  disabled={(d) => d < new Date() || d.getDay() === 0 || d.getDay() === 6}
-                                  initialFocus
-                                />
-                              </PopoverContent>
-                            </Popover>
-                          </div>
-
-                          <div className="space-y-1.5">
-                            <Label className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                              <Clock className="w-3 h-3" /> Time Window
-                            </Label>
-                            <Select value={time} onValueChange={setTime}>
-                              <SelectTrigger className="h-11 rounded-xl bg-secondary/30 border-border/60 text-foreground text-xs font-medium">
-                                <SelectValue placeholder="Select slot" />
-                              </SelectTrigger>
-                              {/* FIXED: High Z-Index for Select Dropdown */}
-                              <SelectContent className="z-[110] rounded-xl max-h-56">
-                                {TIME_SLOTS.map((slot) => (
-                                  <SelectItem key={slot} value={slot} className="text-xs font-medium rounded-lg">
-                                    {slot}
-                                  </SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
-                          </div>
-                        </div>
-
-                        <div className="space-y-1.5">
-                          <Label htmlFor="notes" className="text-[10px] font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
-                            <MessageSquare className="w-3 h-3" /> Brief Briefing
-                          </Label>
-                          <Textarea
-                            id="notes" placeholder="Outline your objectives..." rows={3} value={notes}
-                            onChange={(e) => setNotes(e.target.value)}
-                            className="rounded-xl bg-secondary/30 border-border/60 text-foreground text-sm resize-none"
-                          />
-                        </div>
-                      </div>
-
-                      <div className="pt-2">
-                        <Button
-                          type="submit" disabled={formspreeState.submitting}
-                          className="w-full h-11 bg-foreground text-background hover:opacity-90 rounded-xl text-xs font-bold transition-all active:scale-[0.98]"
-                        >
-                          {formspreeState.submitting ? "Processing..." : "Secure Booking"}
-                        </Button>
-                      </div>
-                    </form>
-                  </div>
-                )}
-              </AnimatePresence>
-            </motion.div>
           </div>
-        )}
-      </AnimatePresence>
-    </>
+          <div
+            role="group"
+            aria-label="Available times"
+            className="grid grid-cols-4 gap-2"
+          >
+            {TIME_SLOTS.map((t) => (
+              <button
+                key={t}
+                type="button"
+                aria-pressed={time === t}
+                onClick={() => setTime(t)}
+                className={cn(
+                  "rounded-lg border py-2 text-sm font-medium transition-colors",
+                  time === t
+                    ? "border-foreground bg-foreground text-background"
+                    : "border-border hover:border-foreground",
+                )}
+              >
+                {t}
+              </button>
+            ))}
+          </div>
+          <Button
+            type="button"
+            disabled={!slot}
+            onClick={() => setStep(2)}
+            className={primary}
+          >
+            Continue
+          </Button>
+        </div>
+      ) : (
+        <form onSubmit={handleSubmit} noValidate className="space-y-4">
+          <button
+            type="button"
+            onClick={() => setStep(1)}
+            className="flex w-full items-center gap-3 rounded-xl bg-secondary p-4 text-left text-sm font-medium"
+          >
+            <ArrowLeft className="h-4 w-4 shrink-0" />
+            <span>
+              {slot}
+              <span className="block text-muted-foreground">
+                Change date or time
+              </span>
+            </span>
+          </button>
+          {field("name", "Full name", (p) => (
+            <Input {...p} autoComplete="name" />
+          ))}
+          {field("email", "Email address", (p) => (
+            <Input {...p} type="email" autoComplete="email" />
+          ))}
+          {field("notes", "What would you like to discuss? (optional)", (p) => (
+            <Textarea
+              {...p}
+              rows={4}
+              placeholder="Your project, goals and any deadline"
+            />
+          ))}
+          {attempted && !state.submitting && (
+            <p role="alert" className="text-sm text-destructive">
+              We could not send your request. Please check your details and try
+              again.
+            </p>
+          )}
+          <Button type="submit" disabled={state.submitting} className={primary}>
+            {state.submitting ? "Sending…" : "Request this time"}
+          </Button>
+        </form>
+      )}
+    </div>
+  );
+}
+
+const BookCallSheet = ({ trigger }: { trigger: ReactNode }) => {
+  const [open, setOpen] = useState(false);
+  return (
+    <Dialog open={open} onOpenChange={setOpen}>
+      <DialogTrigger asChild>{trigger as ReactElement}</DialogTrigger>
+      <DialogContent className="grid max-h-[92vh] w-[calc(100%-1.5rem)] gap-0 overflow-y-auto rounded-3xl p-0 text-foreground sm:max-w-3xl md:grid-cols-[0.8fr_1.2fr]">
+        <aside className="bg-foreground p-6 text-background sm:p-8">
+          <DialogTitle className="font-display text-2xl font-black">
+            Book a strategy call
+          </DialogTitle>
+          <DialogDescription className="mt-3 leading-6 text-background/70">
+            Talk with mncconcepts about your project, goals and next steps.
+          </DialogDescription>
+          <ul className="mt-6 space-y-3 text-sm">
+            <li className="flex gap-3">
+              <CalendarDays className="h-4 w-4" />
+              Monday to Friday
+            </li>
+            <li className="flex gap-3">
+              <Clock className="h-4 w-4" />
+              09:00 to 19:00
+            </li>
+            <li className="flex gap-3">
+              <Globe className="h-4 w-4" />
+              {TIME_ZONE}
+            </li>
+          </ul>
+        </aside>
+        <BookingFlow onClose={() => setOpen(false)} />
+      </DialogContent>
+    </Dialog>
   );
 };
 

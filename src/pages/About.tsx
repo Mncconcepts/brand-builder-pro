@@ -227,7 +227,7 @@ const engagements = [
     status: "2026",
     description:
       "Design and frontend development for a moving and freight haulage platform, covering product strategy, UI/UX, a design system and responsive web experiences.",
-    scope: ["Product strategy", "UI/UX", "Design system", "Frontend"],
+    scope: ["Product strategy", "UI/UX", "Design system", "Development"],
   },
   {
     client: "Visa Guard Africa Technologies Ltd",
@@ -236,7 +236,7 @@ const engagements = [
     status: "2026",
     description:
       "Product design and strategy for a visa security platform that protects travellers from immigration scams, including verified agent onboarding, secure applications and fraud-detection workflows.",
-    scope: ["Product design", "Strategy", "Design system"],
+    scope: ["Product design", "Strategy", "Design system", "Development"],
   },
   {
     client: "Oonsa Event WebApp",
