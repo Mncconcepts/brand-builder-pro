@@ -22,7 +22,6 @@ import {
   PenTool,
   Target,
   Eye,
-  Globe2,
 } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
@@ -75,40 +74,12 @@ const LinkedInIcon = ({ className }: { className?: string }) => (
   </svg>
 );
 
-function SectionHeader({
-  title,
-  description,
-  tone = "light",
-  action,
-}: {
-  title: string;
-  description?: string;
-  tone?: "light" | "dark";
-  action?: ReactNode;
-}) {
-  const dark = tone === "dark";
+function Head({ title, text }: { title: string; text?: string }) {
   return (
-    <Reveal className="mb-12 flex flex-col gap-5 sm:mb-16 md:flex-row md:items-end md:justify-between">
-      <div className="max-w-2xl">
-        <h2
-          className={`font-display text-balance text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl ${
-            dark ? "text-background" : "text-foreground"
-          }`}
-        >
-          {title}
-        </h2>
-        {description && (
-          <p
-            className={`mt-4 max-w-xl text-base leading-6 sm:text-lg sm:leading-7 ${
-              dark ? "text-background/75" : "text-muted-foreground"
-            }`}
-          >
-            {description}
-          </p>
-        )}
-      </div>
-      {action}
-    </Reveal>
+    <div className="mb-10 max-w-2xl">
+      <h2 className="font-display text-balance text-4xl font-black leading-tight tracking-tight sm:text-5xl">{title}</h2>
+      {text && <p className="mt-4 text-base leading-6 opacity-70 sm:text-lg sm:leading-6">{text}</p>}
+    </div>
   );
 }
 
@@ -152,7 +123,7 @@ const metrics = [
 ];
 
 const trustedBy = [
-  "SUPERSONIC DYAMIC SERVICES B.V.",
+  "SUPERSONIC DYNAMIC SERVICES B.V.",
   "VISA GUARD AFRICA TECHNOLOGIES LTD",
   "OONSA EVENTS",
   "CV MARKETPLACE",
@@ -501,359 +472,137 @@ const About = () => {
       </section>
 
       {/* ═══════════ CLIENT MARQUEE ═══════════ */}
-      <section
-        aria-label="Companies we've worked with"
-        className="border-y border-border bg-secondary/30 py-8 sm:py-10"
-      >
-        <p className="mb-6 text-center text-base font-medium text-muted-foreground">
-          Trusted by growing teams and brands
-        </p>
+      <section aria-label="Companies we've worked with" className="mx-3 mt-4 rounded-3xl bg-secondary py-8 sm:mx-5">
+        <p className="mb-5 text-center text-sm font-semibold leading-6 text-muted-foreground">Trusted by growing teams and brands</p>
         <Marquee items={trustedBy} />
       </section>
 
       {/* ═══════════ WHO WE ARE ═══════════ */}
       <section className="py-20 sm:py-28">
-        <div className="mx-auto grid max-w-6xl gap-12 px-5 sm:px-6 lg:grid-cols-12 lg:gap-16">
-          <Reveal className="lg:col-span-6">
-            <h2 className="font-display text-balance text-4xl font-extrabold leading-[1.08] tracking-tight sm:text-5xl">
-              Who we are.
-            </h2>
-            <div className="mt-6 space-y-5 text-base leading-7 text-muted-foreground sm:text-lg sm:leading-8">
-              <p>
-                {COMPANY} is a multidisciplinary team of designers and
-                engineers. We work with founders and product teams who need a
-                partner that can think through the problem, design the solution
-                and build it properly.
-              </p>
-              <p>
-                Because strategy, design and development sit in one team,
-                nothing is lost between handoffs. What gets designed is what
-                gets built, and the people who built it stay available after
-                launch.
-              </p>
-              <p>
-                We work remotely with clients across time zones, using regular
-                check-ins and written updates so you always know where your
-                project stands.
-              </p>
+        <div className="mx-auto grid max-w-6xl gap-10 px-5 sm:px-8 lg:grid-cols-2 lg:gap-16">
+          <Reveal>
+            <Head title="Who we are." />
+            <div className="space-y-4 text-base leading-6 text-muted-foreground sm:text-lg sm:leading-6">
+              <p>{COMPANY} is a multidisciplinary team of designers and engineers. We work with founders and product teams who need a partner to think through the problem, design the solution and build it properly.</p>
+              <p>Strategy, design and development sit in one team, so what gets designed is what gets built, and the people who built it stay available after launch.</p>
+              <p>We are remote-first, with clients in Africa, Europe and Australia. Regular check-ins and written updates keep you informed.</p>
             </div>
             <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-              <Link to="/services" className={primaryBtn}>
-                Explore our services <ArrowUpRight className="h-4 w-4" />
-              </Link>
-              <Link to="/projects" className={ghostBtn}>
-                See our work
-              </Link>
+              <Link to="/services" className={primaryBtn}>Explore our services <ArrowUpRight className="h-4 w-4" /></Link>
+              <Link to="/projects" className={ghostBtn}>See our work</Link>
             </div>
           </Reveal>
-
-          <div className="grid gap-5 lg:col-span-6">
-            {principles.map((p, i) => {
-              const Icon = p.icon;
-              return (
-                <Reveal key={p.title} delay={i * 0.1}>
-                  <div className="group rounded-2xl border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:border-foreground/25 hover:shadow-sm">
-                    <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-secondary transition-colors duration-300 group-hover:border-foreground group-hover:bg-foreground">
-                      <Icon className="h-5 w-5 text-foreground transition-colors duration-300 group-hover:text-background" />
-                    </div>
-                    <h3 className="font-display text-xl font-bold text-foreground">
-                      {p.title}
-                    </h3>
-                    <p className="mt-2 text-[15px] leading-7 text-muted-foreground sm:text-base">
-                      {p.description}
-                    </p>
-                  </div>
-                </Reveal>
-              );
-            })}
-            <Reveal delay={0.2}>
-              <div className="flex items-center gap-4 rounded-2xl border border-border bg-secondary/50 p-6">
-                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-card">
-                  <Globe2 className="h-5 w-5 text-foreground" />
+          <div className="grid gap-4">
+            {principles.map((p, i) => (
+              <Reveal key={p.title} delay={i * 0.1}>
+                <div className={"flex h-full flex-col justify-center rounded-3xl p-8 sm:p-10 " + (i === 0 ? "bg-foreground text-background" : "bg-secondary text-foreground")}>
+                  <h3 className="font-display text-2xl font-black">{p.title}</h3>
+                  <p className="mt-3 text-base leading-6 opacity-75">{p.description}</p>
                 </div>
-                <p className="text-[15px] leading-7 text-foreground/85 sm:text-base">
-                  Clients in Africa, Europe and Australia, served by a
-                  remote-first team.
-                </p>
-              </div>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════ WHAT WE DO (dark) ═══════════ */}
-      <section className="relative overflow-hidden bg-foreground py-20 text-background sm:py-28">
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--background))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--background))_1px,transparent_1px)] bg-[size:80px_80px] opacity-[0.05]" />
-        <div className="relative mx-auto max-w-6xl px-5 sm:px-6">
-          <SectionHeader
-            tone="dark"
-            title="What we do."
-            description="Five services that cover a product from first idea to a live, supported release."
-            action={
-              <Link
-                to="/services"
-                className="group inline-flex shrink-0 items-center gap-1.5 self-start border-b border-background/40 pb-0.5 text-sm font-semibold text-background transition-all hover:border-background md:self-auto"
-              >
-                View all services
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </Link>
-            }
-          />
-          <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {offerings.map((o, i) => {
-              const Icon = o.icon;
-              return (
-                <Reveal key={o.title} delay={i * 0.07}>
-                  <div className="group h-full rounded-2xl border border-background/15 bg-background/[0.06] p-7 transition-all duration-300 hover:-translate-y-1 hover:border-background/40">
-                    <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-background/20 bg-background/10 transition-colors duration-300 group-hover:bg-background group-hover:text-foreground">
-                      <Icon className="h-5 w-5" />
-                    </div>
-                    <h3 className="font-display text-xl font-bold text-background">
-                      {o.title}
-                    </h3>
-                    <p className="mt-2 text-[15px] leading-7 text-background/75 sm:text-base">
-                      {o.description}
-                    </p>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* ═══════════ SELECTED ENGAGEMENTS ═══════════ */}
-      <section className="py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
-          <SectionHeader
-            title="Selected client work."
-            description="A look at the industries we have worked in and what we delivered for each client."
-            action={
-              <Link
-                to="/projects"
-                className="group inline-flex shrink-0 items-center gap-1.5 self-start border-b border-foreground/30 pb-0.5 text-sm font-semibold text-foreground transition-all hover:border-foreground md:self-auto"
-              >
-                View all projects
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </Link>
-            }
-          />
-          <div className="grid gap-5 md:grid-cols-2">
-            {engagements.map((e, i) => (
-              <Reveal
-                key={e.client}
-                delay={(i % 2) * 0.08}
-                className={i === 0 ? "md:col-span-2" : ""}
-              >
-                <article className="group h-full rounded-2xl border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:border-foreground/25 hover:shadow-sm sm:p-8">
-                  <div className="mb-5 flex flex-wrap items-center gap-2">
-                    <span className="rounded-full bg-primary/10 px-3 py-1 text-sm font-semibold text-primary">
-                      {e.sector}
-                    </span>
-                    <span className="rounded-full border border-border px-3 py-1 text-sm text-muted-foreground">
-                      {e.region}
-                    </span>
-                    <span className="ml-auto inline-flex items-center gap-2 text-sm font-medium text-muted-foreground">
-                      {e.status === "Ongoing" && (
-                        <span className="relative flex h-2 w-2">
-                          <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-                          <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
-                        </span>
-                      )}
-                      {e.status}
-                    </span>
-                  </div>
-                  <h3 className="font-display text-xl font-bold leading-snug text-foreground sm:text-2xl">
-                    {e.client}
-                  </h3>
-                  <p className="mt-3 max-w-3xl text-[15px] leading-7 text-muted-foreground sm:text-base">
-                    {e.description}
-                  </p>
-                  <div className="mt-6 flex flex-wrap gap-2 border-t border-border pt-5">
-                    {e.scope.map((s) => (
-                      <span
-                        key={s}
-                        className="rounded-md border border-border bg-secondary/60 px-3 py-1.5 text-sm font-medium text-foreground/80"
-                      >
-                        {s}
-                      </span>
-                    ))}
-                  </div>
-                </article>
               </Reveal>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ═══════════ HOW WE WORK ═══════════ */}
-      <section className="border-y border-border bg-secondary/40 py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
-          <SectionHeader
-            title="How we work."
-            description="Great products come from design and engineering working together. This is how a project moves from idea to launch."
-          />
-          <div className="relative">
-            <div className="pointer-events-none absolute top-6 right-[10%] left-[10%] hidden h-px bg-border sm:block" />
-            <div className="grid gap-5 sm:grid-cols-3">
-              {approach.map((a, i) => {
-                const Icon = a.icon;
-                return (
-                  <Reveal key={a.title} delay={i * 0.1}>
-                    <div className="group relative">
-                      <div className="relative z-10 mb-5 flex h-12 w-12 items-center justify-center rounded-xl border border-border bg-background font-display text-sm font-extrabold text-foreground transition-all duration-300 group-hover:border-foreground group-hover:bg-foreground group-hover:text-background">
-                        0{i + 1}
-                      </div>
-                      <div className="flex h-[calc(100%-4.25rem)] flex-col rounded-2xl border border-border bg-card p-7 transition-all duration-300 group-hover:-translate-y-1 group-hover:border-foreground/25 group-hover:shadow-sm">
-                        <div className="mb-5 flex h-10 w-10 items-center justify-center rounded-xl border border-border bg-secondary">
-                          <Icon className="h-5 w-5 text-foreground" />
-                        </div>
-                        <h3 className="font-display text-xl font-bold text-foreground">
-                          {a.title}
-                        </h3>
-                        <p className="mt-2 mb-6 flex-1 text-[15px] leading-7 text-muted-foreground sm:text-base">
-                          {a.description}
-                        </p>
-                        <div className="flex flex-wrap gap-2 border-t border-border pt-5">
-                          {a.tags.map((t) => (
-                            <span
-                              key={t}
-                              className="rounded-md border border-border bg-secondary/60 px-3 py-1 text-sm font-medium text-foreground/80"
-                            >
-                              {t}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
+      {/* ═══════════ WHAT WE DO ═══════════ */}
+      <section className="mx-3 rounded-3xl bg-foreground py-20 text-background sm:mx-5 sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Head title="What we do." text="Five services that take a product from first idea to a supported release." />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {offerings.map((o, i) => (
+              <Reveal key={o.title} delay={i * 0.06} className={i === 0 ? "lg:col-span-2" : ""}>
+                <div className="h-full rounded-2xl bg-background p-8 text-foreground transition-transform hover:-translate-y-1">
+                  <o.icon className="h-5 w-5" strokeWidth={1.5} />
+                  <h3 className="mt-6 font-display text-xl font-bold">{o.title}</h3>
+                  <p className="mt-2 max-w-md text-base leading-6 text-muted-foreground">{o.description}</p>
+                </div>
+              </Reveal>
+            ))}
+          </div>
+          <Link to="/services" className="mt-10 inline-flex items-center gap-2 rounded-xl bg-background px-6 py-3 text-sm font-semibold text-foreground">View all services <ArrowUpRight className="h-4 w-4" /></Link>
+        </div>
+      </section>
+
+      {/* ═══════════ CLIENT WORK ═══════════ */}
+      <section className="py-20 sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Head title="Selected client work." text="The industries we have worked in and what we delivered." />
+          <div className="space-y-4">
+            {engagements.map((e) => (
+              <Reveal key={e.client}>
+                <article className="grid gap-6 rounded-3xl border border-border bg-card p-7 transition-colors hover:border-foreground sm:p-9 lg:grid-cols-[1fr_1.6fr]">
+                  <div>
+                    <p className="text-sm font-semibold leading-6 text-muted-foreground">{e.sector} · {e.region} · {e.status}</p>
+                    <h3 className="mt-3 font-display text-2xl font-black text-foreground">{e.client}</h3>
+                  </div>
+                  <div>
+                    <p className="text-base leading-6 text-muted-foreground">{e.description}</p>
+                    <div className="mt-5 flex flex-wrap gap-2">
+                      {e.scope.map((x) => <span key={x} className="rounded-full bg-secondary px-3 py-1.5 text-sm font-medium leading-6 text-foreground">{x}</span>)}
                     </div>
-                  </Reveal>
-                );
-              })}
-            </div>
+                  </div>
+                </article>
+              </Reveal>
+            ))}
+          </div>
+          <Link to="/projects" className={primaryBtn + " mt-10"}>View all projects <ArrowUpRight className="h-4 w-4" /></Link>
+        </div>
+      </section>
+
+      {/* ═══════════ HOW WE WORK ═══════════ */}
+      <section className="mx-3 rounded-3xl bg-secondary py-20 sm:mx-5 sm:py-28">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Head title="How we work." text="Design and engineering working together, from idea to launch." />
+          <div className="grid gap-4 md:grid-cols-3">
+            {approach.map((a, i) => (
+              <Reveal key={a.title} delay={i * 0.1} className="h-full">
+                <div className="h-full rounded-2xl bg-background p-8 text-foreground">
+                  <span className="font-display text-5xl font-black opacity-20">0{i + 1}</span>
+                  <h3 className="mt-8 font-display text-xl font-bold">{a.title}</h3>
+                  <p className="mt-2 text-base leading-6 text-muted-foreground">{a.description}</p>
+                  <ul className="mt-6 space-y-3">
+                    {a.tags.map((t) => <li key={t} className="flex items-center gap-2 text-sm font-medium leading-6"><CheckCircle2 className="h-4 w-4" strokeWidth={1.5} />{t}</li>)}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
           </div>
         </div>
       </section>
 
       {/* ═══════════ VALUES ═══════════ */}
-      <section className="py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
-          <div className="grid overflow-hidden border-t border-l border-border sm:grid-cols-2 lg:grid-cols-4">
-            {values.map((v, i) => {
-              const Icon = v.icon;
-              return (
-                <Reveal key={v.title} delay={i * 0.08}>
-                  <div className="group h-full border-r border-b border-border p-6 transition-colors duration-300 hover:bg-secondary/50 sm:p-7">
-                    <div className="mb-5 flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-secondary transition-colors duration-300 group-hover:border-foreground group-hover:bg-foreground">
-                      <Icon className="h-5 w-5 text-foreground transition-colors duration-300 group-hover:text-background" />
-                    </div>
-                    <h3 className="font-display text-lg font-bold text-foreground">
-                      {v.title}
-                    </h3>
-                    <p className="mt-2 text-[15px] leading-7 text-muted-foreground">
-                      {v.description}
-                    </p>
-                  </div>
-                </Reveal>
-              );
-            })}
-          </div>
-        </div>
+      <section className="py-20">
+        
       </section>
 
       {/* ═══════════ CAPABILITIES ═══════════ */}
-      <section className="border-y border-border bg-secondary/40 py-20 sm:py-28">
-        <div className="mx-auto max-w-6xl px-5 sm:px-6">
-          <SectionHeader
-            title="Capabilities and tools."
-            description="The technologies and disciplines we use to take products from first sketch to production."
-          />
-          <div className="grid gap-5 sm:grid-cols-2">
-            {skillGroups.map((g, i) => {
-              const Icon = g.icon;
-              return (
-                <Reveal key={g.label} delay={(i % 2) * 0.08}>
-                  <div className="group h-full rounded-2xl border border-border bg-card p-7 transition-all duration-300 hover:-translate-y-1 hover:border-foreground/25 hover:shadow-sm sm:p-8">
-                    <div className="mb-4 flex items-center gap-3">
-                      <div className="flex h-11 w-11 items-center justify-center rounded-xl border border-border bg-secondary transition-colors duration-300 group-hover:border-foreground group-hover:bg-foreground">
-                        <Icon className="h-5 w-5 text-foreground transition-colors duration-300 group-hover:text-background" />
-                      </div>
-                      <h3 className="font-display text-xl font-bold text-foreground">
-                        {g.label}
-                      </h3>
-                    </div>
-                    <p className="mb-6 text-[15px] leading-7 text-muted-foreground sm:text-base">
-                      {g.description}
-                    </p>
-                    <div className="flex flex-wrap gap-2">
-                      {g.skills.map((s) => (
-                        <span
-                          key={s}
-                          className="rounded-lg border border-border bg-background px-3 py-1.5 font-mono text-sm font-medium text-foreground/85"
-                        >
-                          {s}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-                </Reveal>
-              );
-            })}
+      <section className="pb-20 sm:pb-28">
+        <div className="mx-auto max-w-6xl px-5 sm:px-8">
+          <Head title="Capabilities and tools." text="What we use to take products from first sketch to production." />
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {skillGroups.map((g) => (
+              <div key={g.label} className="rounded-2xl border border-border bg-card p-7 text-foreground">
+                <g.icon className="h-5 w-5" strokeWidth={1.5} />
+                <h3 className="mt-5 font-display text-xl font-bold">{g.label}</h3>
+                <p className="mt-2 text-sm leading-6 text-muted-foreground">{g.description}</p>
+                <div className="mt-5 flex flex-wrap gap-2">
+                  {g.skills.map((x) => <span key={x} className="rounded-lg bg-secondary px-2.5 py-1 text-sm leading-6">{x}</span>)}
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
       {/* ═══════════ CTA ═══════════ */}
-      <section className="relative overflow-hidden bg-foreground py-20 text-background sm:py-28">
-        <div className="pointer-events-none absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--background))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--background))_1px,transparent_1px)] bg-[size:64px_64px] opacity-[0.06] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_50%,black,transparent)]" />
-        <div className="pointer-events-none absolute -top-20 -left-20 h-72 w-72 rounded-full bg-background/10 blur-3xl" />
-        <div className="pointer-events-none absolute -right-20 -bottom-20 h-96 w-96 rounded-full bg-background/10 blur-3xl" />
-
-        <div className="relative mx-auto max-w-3xl px-5 text-center sm:px-6">
-          <Reveal>
-            <div className="mb-6 inline-flex items-center gap-2 rounded-full border border-background/20 bg-background/5 px-4 py-1.5 backdrop-blur">
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-70" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
-              </span>
-              <span className="text-sm font-medium text-background/85">
-                Available for new projects
-              </span>
-            </div>
-            <h2 className="font-display text-balance text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
-              Let's talk about your product.
-            </h2>
-            <p className="mx-auto mt-5 mb-10 max-w-lg text-base leading-7 text-background/75 sm:text-lg sm:leading-8">
-              Tell us what you are building. We reply within 24 hours with a
-              clear next step, or follow {COMPANY} on LinkedIn for company news.
-            </p>
-            <div className="flex flex-col justify-center gap-3 sm:flex-row">
-              <Link
-                to="/contact"
-                className="group inline-flex items-center justify-center gap-2 rounded-xl bg-background px-8 py-3.5 text-sm font-bold text-foreground transition-all hover:-translate-y-0.5 hover:opacity-90 active:scale-[0.98]"
-              >
-                Get in touch
-                <ArrowUpRight className="h-4 w-4 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5" />
-              </Link>
-              <BookCallSheet
-                trigger={
-                  <button
-                    type="button"
-                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl border-2 border-background/30 px-8 py-3.5 text-sm font-bold text-background transition-all hover:-translate-y-0.5 hover:border-background/60 hover:bg-background/10 active:scale-[0.98] sm:w-auto"
-                  >
-                    <CalendarIcon className="h-4 w-4" /> Book a call
-                  </button>
-                }
-              />
-              <a
-                href={LINKEDIN_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-2 rounded-xl border-2 border-background/30 px-8 py-3.5 text-sm font-bold text-background transition-all hover:-translate-y-0.5 hover:border-background/60 hover:bg-background/10 active:scale-[0.98]"
-              >
-                <LinkedInIcon className="h-4 w-4" /> LinkedIn
-              </a>
-            </div>
-          </Reveal>
+      <section className="mx-3 mb-5 rounded-3xl bg-foreground px-5 py-20 text-center text-background sm:mx-5">
+        <h2 className="font-display text-balance text-4xl font-black tracking-tight sm:text-5xl">Let's talk about your product.</h2>
+        <p className="mx-auto mt-4 max-w-lg text-base leading-6 opacity-75">Tell us what you are building. We reply within 24 hours with a clear next step.</p>
+        <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link to="/contact" className="inline-flex items-center justify-center gap-2 rounded-xl bg-background px-8 py-3.5 text-sm font-bold text-foreground">Get in touch <ArrowUpRight className="h-4 w-4" /></Link>
+          <BookCallSheet trigger={<button type="button" className="inline-flex items-center justify-center gap-2 rounded-xl border border-background/40 px-8 py-3.5 text-sm font-bold"><CalendarIcon className="h-4 w-4" /> Book a call</button>} />
+          <a href={LINKEDIN_URL} target="_blank" rel="noopener noreferrer" className="inline-flex items-center justify-center gap-2 rounded-xl border border-background/40 px-8 py-3.5 text-sm font-bold"><LinkedInIcon className="h-4 w-4" /> LinkedIn</a>
         </div>
       </section>
 
