@@ -545,7 +545,7 @@ const faqs = [
   ],
   [
     "How long does a project take?",
-    "Focused builds usually take 4–5 weeks, fuller products 8–10 weeks, and complex, multi-phase work 10 weeks or more. We agree the timeline with you during planning.",
+    "Focused builds usually take 4-5 weeks, fuller products 8-10 weeks, and complex, multi-phase work 10 weeks or more. We agree the timeline with you during planning.",
   ],
   [
     "Do you support products after launch?",
