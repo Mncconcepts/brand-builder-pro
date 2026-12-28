@@ -77,7 +77,7 @@ const LinkedInIcon = ({ className }: { className?: string }) => (
 function Head({ title, text }: { title: string; text?: string }) {
   return (
     <div className="mb-10 max-w-2xl">
-      <h2 className="font-display text-balance text-4xl font-black leading-tight tracking-tight sm:text-5xl">{title}</h2>
+      <h2 className="font-display text-balance text-4xl font-black leading-10 tracking-tight sm:text-5xl">{title}</h2>
       {text && <p className="mt-4 text-base leading-6 opacity-70 sm:text-lg sm:leading-6">{text}</p>}
     </div>
   );
@@ -225,16 +225,16 @@ const engagements = [
     status: "2025",
     description:
       "A B2B classified marketplace connecting verified technology buyers, sellers, wholesalers and service providers, with listings, vendor management, messaging and transaction flows.",
-    scope: ["UX research", "Prototyping", "Design system"],
+    scope: ["UX research", "UX-UI", "Prototyping", "Design system"],
   },
   {
-    client: "Multiple Vendor Store (DAPSVERSE)",
+    client: "Multiple Vendor Store (DAPVERSE)",
     sector: "Commerce",
     region: "Nigeria",
     status: "2025",
     description:
       "A multi-vendor commerce platform with a mobile app and marketing site, covering vendor management, product listings, payments, orders and inventory.",
-    scope: ["Mobile app", "Landing page", "UI design"],
+    scope: ["Mobile app", "Landing page", "UI-UX design"],
   },
 ];
 

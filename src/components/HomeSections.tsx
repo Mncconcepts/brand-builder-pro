@@ -44,7 +44,7 @@ export function Heading({
     <div
       className={`mb-12 max-w-3xl ${left ? "text-left" : "mx-auto text-center"}`}
     >
-      <h2 className="font-display text-balance text-3xl font-black leading-tight tracking-tight sm:text-4xl lg:text-5xl">
+      <h2 className="font-display text-balance text-4xl font-black leading-10 tracking-tight sm:text-5xl lg:text-5xl">
         {title}
       </h2>
       {text && (
@@ -282,7 +282,7 @@ export function CompanyAndServices({
               <Heading
                 left
                 title="About Mncconcepts."
-                text="Your technology partner for websites, mobile apps and digital products."
+                text="Your technology partner for websites, mobile applications and digital products."
               />
               <Columns items={purpose} />
               <dl className="mt-4 grid grid-cols-2 gap-y-10 rounded-2xl bg-foreground px-4 py-10 text-center text-background lg:grid-cols-4">
