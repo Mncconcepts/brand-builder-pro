@@ -11,7 +11,6 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import BookCallSheet from "@/components/BookCallSheet";
 
-/* ─── Skeleton Component ─── */
 const SkeletonImage = ({
   src,
   alt,
@@ -22,10 +21,8 @@ const SkeletonImage = ({
   className?: string;
 }) => {
   const [isLoaded, setIsLoaded] = useState(false);
-
   return (
     <div className={`relative overflow-hidden ${className}`}>
-      {/* Shimmer/Skeleton Effect */}
       <AnimatePresence>
         {!isLoaded && (
           <motion.div
@@ -41,7 +38,6 @@ const SkeletonImage = ({
           </motion.div>
         )}
       </AnimatePresence>
-
       <img
         src={src}
         alt={alt}
@@ -52,7 +48,6 @@ const SkeletonImage = ({
   );
 };
 
-/* ─── data ─── */
 const caseStudies = [
   {
     slug: "visa-guard-africa",
@@ -111,7 +106,6 @@ const caseStudies = [
     ],
     tech: ["Figma", "FigJam", "Prototyping", "Design System", "User Research"],
   },
-
   {
     slug: "Supersonic-Dynamic-Services",
     title: "Supersonic Dynamic Services B.V",
@@ -130,7 +124,7 @@ const caseStudies = [
       { metric: "Quotation Requests", value: "Online" },
       { metric: "Assignment Tracking", value: "Real-time" },
       { metric: "Invoicing & Payments", value: "Digital" },
-      { metric: "Experience", value: "Fully Responsive" },
+      { metric: "Experience", value: "Seamless UIUX" },
     ],
     tech: [
       "React",
@@ -142,14 +136,15 @@ const caseStudies = [
   },
 ];
 
-const numerals = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX", "X"];
-
 const heroStats = [
   { n: "5", label: "Core Services" },
   { n: "50+", label: "Projects Shipped" },
   { n: "4+", label: "Years Active" },
   { n: "100%", label: "Remote-Friendly" },
 ];
+
+const INK =
+  "bg-neutral-950 text-white bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.16),transparent_60%)] dark:border dark:border-white/10";
 
 const CaseStudies = () => {
   const [activeSlug, setActiveSlug] = useState(caseStudies[0].slug);
@@ -167,20 +162,17 @@ const CaseStudies = () => {
       },
       { rootMargin: "-15% 0px -65% 0px", threshold: 0 },
     );
-
-    Object.values(sectionRefs.current).forEach((el) => {
-      if (el) observer.observe(el);
-    });
-
+    Object.values(sectionRefs.current).forEach(
+      (el) => el && observer.observe(el),
+    );
     return () => observer.disconnect();
   }, []);
 
-  const scrollToSection = (slug: string) => {
+  const scrollToSection = (slug: string) =>
     sectionRefs.current[slug]?.scrollIntoView({
       behavior: "smooth",
       block: "start",
     });
-  };
 
   const getProjectUrl = (cs: (typeof caseStudies)[0]) => {
     const params = new URLSearchParams({
@@ -193,7 +185,7 @@ const CaseStudies = () => {
     <div className="min-h-screen bg-background overflow-x-clip">
       <Navbar />
 
-      {/* ── HERO ── */}
+      {/* Hero */}
       <section className="relative isolate overflow-hidden pt-28 pb-16 sm:pt-36 lg:pb-24">
         <div className="pointer-events-none absolute inset-0 -z-10">
           <div className="absolute -top-40 left-1/2 h-[420px] w-[720px] -translate-x-1/2 rounded-full bg-primary/1 blur-[130px]" />
@@ -201,7 +193,6 @@ const CaseStudies = () => {
           <div className="absolute inset-y-0 left-1/2 w-full max-w-6xl -translate-x-1/2 border-x border-border/70" />
           <div className="absolute inset-x-0 bottom-0 h-px bg-border" />
         </div>
-
         <div className="mx-auto max-w-6xl px-5 sm:px-6">
           <motion.div
             initial={{ opacity: 0, y: -30 }}
@@ -209,16 +200,6 @@ const CaseStudies = () => {
             transition={{ duration: 0.9, ease: [0.22, 1, 0.36, 1] }}
             className="max-w-3xl"
           >
-            {/* <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full border border-border bg-foreground/5 backdrop-blur-sm mb-6">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70" />
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
-              </span>
-              <span className="text-[10px] font-bold text-foreground tracking-wide uppercase">
-                Case Studies
-              </span>
-            </div> */}
-
             <h1 className="font-display text-5xl sm:text-6xl lg:text-7xl text-balance font-extrabold tracking-tighter leading-[0.97] mb-5">
               Selected Work,{" "}
               <span className="text-muted-foreground">In Depth.</span>
@@ -227,7 +208,6 @@ const CaseStudies = () => {
               A closer look at select projects: the challenge each client faced,
               how it was solved, and the outcomes delivered.
             </p>
-
             <div className="flex flex-col sm:flex-row gap-3">
               <a
                 href="#work"
@@ -243,7 +223,6 @@ const CaseStudies = () => {
               </Link>
             </div>
           </motion.div>
-
           <motion.div
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
@@ -267,143 +246,94 @@ const CaseStudies = () => {
         </div>
       </section>
 
-      {/* ── AT A GLANCE ── */}
-      <section className="py-14 sm:py-16 border-b border-border bg-secondary/20">
-        <div className="max-w-6xl mx-auto px-6">
-          <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-6">
+      {/* At a glance */}
+      <section className="mx-3 mt-4 rounded-3xl bg-secondary py-14 sm:mx-5">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6">
+          <h2 className="mb-6 font-display text-2xl font-extrabold text-foreground">
             At a glance
-          </p>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            {caseStudies.map((cs, i) => (
-              <motion.button
+          </h2>
+          <div className="grid gap-4 md:grid-cols-3">
+            {caseStudies.map((cs) => (
+              <button
                 key={cs.slug}
                 type="button"
                 onClick={() => scrollToSection(cs.slug)}
-                initial={{ opacity: 0, y: 16 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.08 }}
-                className="group text-left rounded-2xl border border-border bg-card p-6 transition-all duration-300 hover:-translate-y-1 hover:border-foreground/30 hover:shadow-l"
+                className="group flex flex-col overflow-hidden rounded-2xl bg-background text-left text-foreground transition-transform hover:-translate-y-1"
               >
-                <div className="flex items-center justify-between mb-6">
-                  <span className="font-display text-sm font-bold text-primary">
-                    {numerals[i]}
-                  </span>
-                  <ArrowUpRight className="w-4 h-4 text-muted-foreground transition-all group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-                </div>
-                <p className="font-display text-4xl font-extrabold text-foreground tabular-nums leading-none">
-                  {cs.results[0].value}
-                </p>
-                <p className="text-[13px] text-muted-foreground mt-2 uppercase tracking-wide">
-                  {cs.results[0].metric}
-                </p>
-                <div className="mt-6 pt-5 border-t border-border">
-                  <p className="text-base font-bold text-foreground">
+                <SkeletonImage
+                  src={cs.image}
+                  alt=""
+                  className="aspect-[16/9] w-full object-cover object-top"
+                />
+                <span className="flex flex-1 flex-col p-5">
+                  <span className="font-display text-base font-bold">
                     {cs.client}
-                  </p>
-                  <p className="text-[13px] text-muted-foreground mt-0.5">
+                  </span>
+                  <span className="mt-1 flex-1 text-sm text-muted-foreground">
                     {cs.industry}
-                  </p>
-                </div>
-              </motion.button>
+                  </span>
+                  <span className="mt-4 flex items-center justify-between gap-3 text-sm font-semibold">
+                    {cs.results[0].metric}: {cs.results[0].value}
+                    <ArrowUpRight className="h-4 w-4 shrink-0 transition-transform group-hover:translate-x-1" />
+                  </span>
+                </span>
+              </button>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ── CASE STUDIES ── */}
+      {/* Case studies */}
       <section id="work" className="scroll-mt-20 py-16 sm:py-24">
-        <div className="max-w-6xl mx-auto px-6">
-          {/* Mobile scroll-spy strip */}
-          <div className="lg:hidden sticky top-16 z-30 -mx-6 px-6 py-3 mb-8 bg-background/85 backdrop-blur-md border-b border-border">
+        <div className="mx-auto max-w-6xl px-5 sm:px-6">
+          <div className="sticky top-16 z-30 -mx-5 mb-8 bg-background/90 px-5 py-3 backdrop-blur-md lg:hidden">
             <div className="flex gap-2 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-              {caseStudies.map((cs, i) => {
-                const active = activeSlug === cs.slug;
-                return (
-                  <button
-                    key={cs.slug}
-                    type="button"
-                    onClick={() => scrollToSection(cs.slug)}
-                    className={`shrink-0 inline-flex items-center gap-2 px-4 py-2 rounded-full border text-sm font-semibold whitespace-nowrap transition-colors ${
-                      active
-                        ? "bg-foreground text-background border-foreground"
-                        : "border-border text-muted-foreground"
-                    }`}
-                  >
-                    <span className={active ? "opacity-80" : "opacity-60"}>
-                      {numerals[i]}
-                    </span>
-                    {cs.client}
-                  </button>
-                );
-              })}
+              {caseStudies.map((cs) => (
+                <button
+                  key={cs.slug}
+                  type="button"
+                  onClick={() => scrollToSection(cs.slug)}
+                  className={`shrink-0 whitespace-nowrap rounded-full px-4 py-2 text-sm font-semibold ${activeSlug === cs.slug ? "bg-foreground text-background" : "bg-secondary text-muted-foreground"}`}
+                >
+                  {cs.client}
+                </button>
+              ))}
             </div>
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-x-12">
-            {/* Sticky index — desktop only */}
-            <div className="hidden lg:block lg:col-span-3">
-              <div className="sticky top-32">
-                <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-5">
-                  Selected Work
-                </p>
-                <div className="flex flex-col">
-                  {caseStudies.map((cs, i) => {
-                    const active = activeSlug === cs.slug;
-                    return (
-                      <button
-                        key={cs.slug}
-                        type="button"
-                        onClick={() => scrollToSection(cs.slug)}
-                        className={`text-left flex items-start gap-3 py-3.5 pl-4 border-l-2 transition-colors ${
-                          active
-                            ? "border-foreground"
-                            : "border-border/60 hover:border-foreground/30"
-                        }`}
-                      >
-                        <span
-                          className={`font-display text-sm mt-0.5 shrink-0 transition-colors ${
-                            active ? "text-foreground" : "text-muted-foreground"
-                          }`}
-                        >
-                          {numerals[i]}
-                        </span>
-                        <span className="min-w-0">
-                          <span
-                            className={`block text-[15px] font-semibold leading-snug transition-colors ${
-                              active
-                                ? "text-foreground"
-                                : "text-muted-foreground"
-                            }`}
-                          >
-                            {cs.client}
-                          </span>
-                          <span className="block text-xs text-muted-foreground mt-0.5">
-                            {cs.industry}
-                          </span>
-                        </span>
-                      </button>
-                    );
-                  })}
-                </div>
-
-                <div className="mt-10 pt-6 border-t border-border">
-                  <p className="text-sm text-muted-foreground leading-relaxed mb-3">
-                    Have something similar in mind?
-                  </p>
-                  <Link
-                    to="/contact"
-                    className="inline-flex items-center gap-1.5 text-sm font-semibold text-foreground border-b border-foreground/30 pb-0.5 hover:border-foreground hover:gap-2.5 transition-all"
-                  >
-                    Start a project <ArrowUpRight className="w-3.5 h-3.5" />
-                  </Link>
-                </div>
+          <div className="grid gap-x-10 lg:grid-cols-12">
+            <aside className="hidden lg:col-span-3 lg:block">
+              <div className="sticky top-28 space-y-2">
+                {caseStudies.map((cs) => {
+                  const active = activeSlug === cs.slug;
+                  return (
+                    <button
+                      key={cs.slug}
+                      type="button"
+                      aria-current={active}
+                      onClick={() => scrollToSection(cs.slug)}
+                      className={`w-full rounded-2xl px-4 py-3.5 text-left transition-colors ${active ? "bg-foreground text-background" : "text-muted-foreground hover:bg-secondary"}`}
+                    >
+                      <span className="block text-sm font-semibold leading-snug">
+                        {cs.client}
+                      </span>
+                      <span className="mt-1 block text-xs opacity-70">
+                        {cs.industry}
+                      </span>
+                    </button>
+                  );
+                })}
+                <Link
+                  to="/contact"
+                  className="!mt-6 flex items-center justify-center gap-2 rounded-xl border border-border px-4 py-3 text-sm font-semibold text-foreground hover:bg-secondary"
+                >
+                  Start a project <ArrowUpRight className="h-4 w-4" />
+                </Link>
               </div>
-            </div>
+            </aside>
 
-            {/* Content */}
-            <div className="lg:col-span-9 flex flex-col gap-10 sm:gap-14">
-              {caseStudies.map((cs, idx) => (
+            <div className="flex flex-col gap-12 lg:col-span-9">
+              {caseStudies.map((cs) => (
                 <motion.article
                   key={cs.slug}
                   id={cs.slug}
@@ -414,177 +344,120 @@ const CaseStudies = () => {
                   initial={{ opacity: 0, y: 24 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, margin: "-80px" }}
-                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
-                  className="scroll-mt-32 rounded-3xl border border-border bg-card overflow-hidden shadow-xm"
+                  className="scroll-mt-32 overflow-hidden rounded-3xl border border-border bg-card text-foreground"
                 >
-                  {/* Cover */}
-                  <div className="relative aspect-[16/8] w-full overflow-hidden bg-secondary border-b border-border">
-                    <SkeletonImage
-                      src={cs.image}
-                      alt={`${cs.client} case study cover`}
-                      className="w-full h-full object-cover object-top"
-                    />
-                    <div className="absolute inset-0 bg-gradient-to-t from-card/70 via-transparent to-transparent pointer-events-none" />
-                    <span className="absolute top-4 left-4 inline-flex items-center justify-center w-9 h-9 rounded-full bg-background/90 backdrop-blur-sm border border-border/40 font-display text-sm font-bold text-foreground">
-                      {numerals[idx]}
-                    </span>
-                    <span className="absolute top-4 right-4 text-xs font-bold text-foreground bg-background/90 backdrop-blur-sm border border-border/40 px-3 py-1.5 rounded-full">
-                      {cs.year}
-                    </span>
-                  </div>
-
-                  <div className="p-6 sm:p-10">
-                    {/* Title */}
-                    <p className="text-xs font-bold uppercase tracking-widest text-primary mb-3">
+                  <header className={`p-6 sm:p-10 ${INK}`}>
+                    <p className="text-sm font-semibold text-white/70">
                       {cs.industry}
                     </p>
-                    <h2 className="font-display text-balance leading-tight text-2xl sm:text-4xl font-extrabold tracking-tight text-foreground mb-2 max-w-2xl">
+                    <h2 className="mt-3 max-w-2xl text-balance font-display text-2xl font-extrabold leading-tight tracking-tight sm:text-4xl">
                       {cs.title}
                     </h2>
-                    <p className="text-sm uppercase tracking-widest text-muted-foreground mb-8">
-                      {cs.client}
-                    </p>
-
-                    {/* Project facts */}
-                    <dl className="grid grid-cols-2 sm:grid-cols-4 border-t border-l border-border rounded-tl-xl overflow-hidden mb-10">
+                    <dl className="mt-8 grid grid-cols-2 gap-3 sm:grid-cols-4">
                       {[
-                        { k: "Client", v: cs.client },
-                        { k: "Industry", v: cs.industry },
-                        { k: "Year", v: cs.year },
-                        { k: "Duration", v: cs.duration },
-                      ].map((f) => (
-                        <div
-                          key={f.k}
-                          className="border-r border-b border-border px-4 py-4"
-                        >
-                          <dt className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-1.5">
-                            {f.k}
-                          </dt>
-                          <dd className="text-sm font-semibold text-foreground leading-snug">
-                            {f.v}
+                        ["Client", cs.client],
+                        ["Industry", cs.industry],
+                        ["Year", cs.year],
+                        ["Duration", cs.duration],
+                      ].map(([k, v]) => (
+                        <div key={k} className="rounded-xl bg-white/10 p-4">
+                          <dt className="text-xs text-white/60">{k}</dt>
+                          <dd className="mt-1 text-sm font-semibold leading-snug">
+                            {v}
                           </dd>
                         </div>
                       ))}
                     </dl>
+                  </header>
 
-                    {/* Headline stat + summary */}
-                    <div className="flex flex-col sm:flex-row sm:items-start gap-6 sm:gap-10 pl-5 sm:pl-6 border-l-2 border-primary mb-12">
-                      <div className="shrink-0">
-                        <p className="font-display text-5xl sm:text-6xl font-extrabold text-foreground tabular-nums leading-none">
-                          {cs.results[0].value}
-                        </p>
-                        <p className="text-[13px] text-muted-foreground mt-2 uppercase tracking-wide max-w-[10rem]">
-                          {cs.results[0].metric}
-                        </p>
-                      </div>
-                      <p className="text-foreground leading-relaxed text-[15px] sm:text-base max-w-lg pt-1">
-                        {cs.summary}
-                      </p>
-                    </div>
+                  <SkeletonImage
+                    src={cs.image}
+                    alt={`${cs.client} case study cover`}
+                    className="aspect-[16/8] w-full object-cover object-top"
+                  />
 
-                    {/* Challenge & Solution */}
-                    <div className="grid sm:grid-cols-2 gap-4 sm:gap-5 mb-12">
+                  <div className="space-y-8 p-6 sm:p-10">
+                    <p className="text-base leading-relaxed">{cs.summary}</p>
+
+                    <div className="space-y-4">
                       {[
-                        { label: "The Challenge", body: cs.challenge, n: "01" },
-                        { label: "The Solution", body: cs.solution, n: "02" },
-                      ].map((block) => (
+                        ["The challenge", cs.challenge],
+                        ["The solution", cs.solution],
+                      ].map(([label, body]) => (
                         <div
-                          key={block.label}
-                          className="rounded-2xl border border-border bg-background p-6"
+                          key={label}
+                          className="grid gap-3 rounded-2xl bg-secondary p-6 sm:grid-cols-[9rem_1fr] sm:gap-6"
                         >
-                          <div className="flex items-center justify-between mb-4">
-                            <h3 className="text-[13px] font-bold uppercase tracking-widest text-primary">
-                              {block.label}
-                            </h3>
-                            <span className="font-display text-sm font-extrabold text-muted-foreground">
-                              {block.n}
-                            </span>
-                          </div>
-                          <p className="text-foreground/80 text-[15px] leading-relaxed">
-                            {block.body}
+                          <h3 className="font-display text-base font-bold">
+                            {label}
+                          </h3>
+                          <p className="text-[15px] leading-relaxed text-foreground/80">
+                            {body}
                           </p>
                         </div>
                       ))}
                     </div>
 
-                    {/* Results */}
-                    <div className="mb-12">
-                      <h3 className="text-[13px] font-bold uppercase tracking-widest text-muted-foreground mb-4">
+                    <div>
+                      <h3 className="mb-4 font-display text-base font-bold">
                         Results
                       </h3>
-                      <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-                        {cs.results.map((r, ri) => (
+                      <dl className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                        {cs.results.map((r) => (
                           <div
                             key={r.metric}
-                            className={`rounded-2xl border p-5 ${
-                              ri === 0
-                                ? "bg-foreground text-background border-foreground"
-                                : "bg-background border-border"
-                            }`}
+                            className="flex flex-col-reverse justify-end rounded-2xl border border-border p-5"
                           >
-                            <p className="font-display text-2xl sm:text-3xl font-extrabold tabular-nums leading-none">
-                              {r.value}
-                            </p>
-                            <p
-                              className={`text-[13px] mt-2.5 leading-snug ${
-                                ri === 0
-                                  ? "text-background/85"
-                                  : "text-muted-foreground"
-                              }`}
-                            >
+                            <dt className="mt-2 text-sm leading-snug text-muted-foreground">
                               {r.metric}
-                            </p>
+                            </dt>
+                            <dd className="font-display text-2xl font-extrabold leading-tight">
+                              {r.value}
+                            </dd>
                           </div>
                         ))}
-                      </div>
+                      </dl>
                     </div>
 
-                    {/* Client testimonial */}
                     {cs.testimonial && (
-                      <figure className="relative rounded-2xl border border-border bg-secondary/40 p-6 sm:p-8 mb-12">
-                        <Quote className="w-6 h-6 text-primary/80 mb-4" />
-                        <blockquote className="font-display text-lg sm:text-xl font-semibold text-foreground leading-snug tracking-tight">
+                      <figure className={`rounded-2xl p-6 sm:p-8 ${INK}`}>
+                        <Quote className="mb-4 h-6 w-6" />
+                        <blockquote className="font-display text-lg font-semibold leading-snug sm:text-xl">
                           {cs.testimonial.quote}
                         </blockquote>
-                        <figcaption className="mt-5 flex items-center gap-3">
-                          <span className="w-9 h-9 rounded-full bg-foreground text-background flex items-center justify-center text-sm font-bold">
-                            {cs.testimonial.name.charAt(0)}
+                        <figcaption className="mt-5 text-sm">
+                          <span className="block font-bold">
+                            {cs.testimonial.name}
                           </span>
-                          <span>
-                            <span className="block text-sm font-bold text-foreground">
-                              {cs.testimonial.name}
-                            </span>
-                            <span className="block text-[13px] text-muted-foreground">
-                              {cs.testimonial.role}
-                            </span>
+                          <span className="block text-white/70">
+                            {cs.testimonial.role}
                           </span>
                         </figcaption>
                       </figure>
                     )}
 
-                    {/* Tech + CTA */}
-                    <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-6 pt-8 border-t border-border">
+                    <div className="flex flex-col justify-between gap-6 sm:flex-row sm:items-end">
                       <div>
-                        <p className="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-3">
-                          Tools & Methods
-                        </p>
-                        <div className="flex flex-wrap gap-1.5">
+                        <h3 className="mb-3 font-display text-base font-bold">
+                          Tools and methods
+                        </h3>
+                        <ul className="flex flex-wrap gap-2">
                           {cs.tech.map((t) => (
-                            <span
+                            <li
                               key={t}
-                              className="font-mono text-[13px] font-semibold tracking-tight px-3 py-1.5 rounded-lg border border-border bg-background text-foreground/90"
+                              className="rounded-full bg-secondary px-3 py-1.5 text-[13px] font-semibold"
                             >
                               {t}
-                            </span>
+                            </li>
                           ))}
-                        </div>
+                        </ul>
                       </div>
                       <Link
                         to={getProjectUrl(cs)}
-                        className="group inline-flex items-center justify-center gap-2 bg-foreground text-background px-6 py-3 text-sm font-bold rounded-xl hover:bg-foreground/90 transition-all active:scale-[0.98] shrink-0"
+                        className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-foreground px-6 py-3 text-sm font-bold text-background hover:opacity-85"
                       >
-                        Start a similar project
-                        <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                        Start a similar project{" "}
+                        <ArrowUpRight className="h-4 w-4" />
                       </Link>
                     </div>
                   </div>
@@ -595,54 +468,33 @@ const CaseStudies = () => {
         </div>
       </section>
 
-      {/* ── CTA STRIP ── */}
-      <section className="py-20 sm:py-28 bg-foreground text-background relative overflow-hidden">
-        <div className="absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--background))_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--background))_1px,transparent_1px)] bg-[size:64px_64px] [mask-image:radial-gradient(ellipse_70%_60%_at_50%_50%,black,transparent)] opacity-[0.06]" />
-        <div className="absolute -top-20 -left-20 w-72 h-72 rounded-full bg-background/10 blur-3xl pointer-events-none" />
-        <div className="absolute -bottom-20 -right-20 w-96 h-96 rounded-full bg-background/10 blur-3xl pointer-events-none" />
-
-        <div className="max-w-3xl mx-auto px-6 text-center relative z-10">
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
+      {/* Call to action */}
+      <section
+        className={`mx-3 mb-5 rounded-3xl px-5 py-20 text-center sm:mx-5 ${INK}`}
+      >
+        <h2 className="font-display text-balance text-4xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+          Let's Build Something Real.
+        </h2>
+        <p className="mx-auto mt-3 max-w-md text-base leading-relaxed text-white/80">
+          Let us discuss how we can deliver measurable impact for your business.
+        </p>
+        <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
+          <Link
+            to="/contact"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-white px-8 py-3.5 text-sm font-bold text-neutral-950"
           >
-            <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full border border-background/25 bg-background/5 backdrop-blur-sm mb-6">
-              <span className="relative flex h-1.5 w-1.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-70" />
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400" />
-              </span>
-              <span className="text-[13px] font-semibold text-background/95">
-                Available for new projects
-              </span>
-            </div>
-            <h2 className="font-display text-balance lg:text-6xl text-4xl sm:text-5xl font-extrabold tracking-tight mb-3">
-              Let's Build Something Real.
-            </h2>
-            <p className="opacity-85 text-base max-w-md mx-auto leading-relaxed mb-9">
-              Let us discuss how we can deliver measurable impact for your
-              business
-            </p>
-            <div className="flex flex-col sm:flex-row gap-3 justify-center">
-              <Link
-                to="/contact"
-                className="inline-flex items-center justify-center gap-2 bg-background text-foreground px-8 py-3.5 text-sm font-bold rounded-xl hover:bg-background/90 transition-all hover:-translate-y-0.5 active:scale-[0.97]"
+            Start a Project <ArrowUpRight className="h-4 w-4" />
+          </Link>
+          <BookCallSheet
+            trigger={
+              <button
+                type="button"
+                className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/40 px-8 py-3.5 text-sm font-bold text-white hover:bg-white/10"
               >
-                Start a Project <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
-              <BookCallSheet
-                trigger={
-                  <button
-                    type="button"
-                    className="group relative inline-flex items-center justify-center gap-2 overflow-hidden border-2 border-background/40 text-background px-8 py-3.5 text-sm font-bold rounded-xl transition-all hover:-translate-y-0.5 hover:border-background/70"
-                  >
-                    <span className="absolute inset-0 -z-10 bg-background/10 scale-x-0 origin-left transition-transform duration-300 ease-out group-hover:scale-x-100" />
-                    <CalendarIcon className="h-3.5 w-3.5" /> Book A Call Session
-                  </button>
-                }
-              />
-            </div>
-          </motion.div>
+                <CalendarIcon className="h-4 w-4" /> Book A Call Session
+              </button>
+            }
+          />
         </div>
       </section>
 
