@@ -26,7 +26,7 @@ import {
 const WRAP = "mx-auto max-w-6xl px-5 sm:px-8";
 const PANEL = "mx-3 rounded-3xl py-20 sm:mx-5 sm:py-28";
 const LIGHT = `${PANEL} border border-border bg-background text-foreground`;
-const DARK = `${PANEL} bg-foreground text-background`;
+const DARK = `${PANEL} bg-neutral-950 text-white bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.16),transparent_60%),linear-gradient(to_bottom_right,rgba(255,255,255,0.07),transparent_45%)] dark:border dark:border-white/10`;
 const GRID = "grid gap-4";
 const BTN =
   "inline-flex items-center justify-center gap-2 rounded-xl px-6 py-3 text-sm font-semibold transition-opacity hover:opacity-80";
@@ -44,7 +44,7 @@ export function Heading({
     <div
       className={`mb-12 max-w-3xl ${left ? "text-left" : "mx-auto text-center"}`}
     >
-      <h2 className="font-display text-balance text-4xl font-black leading-10 tracking-tight sm:text-5xl lg:text-5xl">
+      <h2 className="font-display text-balance text-5xl font-black leading-[1.04] tracking-tighter sm:text-6xl lg:text-7xl">
         {title}
       </h2>
       {text && (
@@ -144,7 +144,7 @@ function Columns({ items }: { items: string[][] }) {
       {items.map(([name, text], i) => (
         <div
           key={name}
-          className={`rounded-2xl p-8 ${i === 0 ? "bg-foreground text-background" : "bg-secondary text-foreground"}`}
+          className={`rounded-2xl p-8 ${i === 0 ? "bg-neutral-950 text-white bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.16),transparent_60%),linear-gradient(to_bottom_right,rgba(255,255,255,0.07),transparent_45%)] dark:border dark:border-white/10" : "bg-secondary text-foreground"}`}
         >
           <h3 className="font-display text-xl font-bold">{name}</h3>
           <p className="mt-3 leading-5 opacity-75">{text}</p>
@@ -160,7 +160,6 @@ const stats = [
   ["30+", "Clients served"],
   ["99%", "Client satisfaction"],
 ];
-
 const purpose = [
   [
     "Who we are",
@@ -175,7 +174,6 @@ const purpose = [
     "To be trusted for clear communication, sound engineering and thoughtful design.",
   ],
 ];
-
 const principles: Item[] = [
   [
     Target,
@@ -234,25 +232,6 @@ const steps: [LucideIcon, string, string, string][] = [
     "Testing, deployment and continued support.",
   ],
 ];
-
-const work = [
-  [
-    "CVMP multi-vendor store",
-    "Marketplace app where sellers list products and buyers contact them directly.",
-    "/proj-storeapp22.png",
-  ],
-  [
-    "Visa Guard Africa",
-    "Web and App platform that keeps travellers informed through their visa journey.",
-    "/visaguard.jpg",
-  ],
-  [
-    "Supersonic Dynamic Services",
-    "Company website for haulage, relocations and moving, with easy quote requests.",
-    "/sds000.jpeg",
-  ],
-];
-
 type Service = { title: string; desc: string; bullets: string[] };
 type Tier = { id: string; label: string; timeline: string; blurb: string };
 type Course = {
@@ -285,7 +264,7 @@ export function CompanyAndServices({
                 text="Your technology partner for websites, mobile applications and digital products."
               />
               <Columns items={purpose} />
-              <dl className="mt-4 grid grid-cols-2 gap-y-10 rounded-2xl bg-foreground px-4 py-10 text-center text-background lg:grid-cols-4">
+              <dl className="mt-4 grid grid-cols-2 gap-y-10 rounded-2xl bg-neutral-950 text-white bg-[radial-gradient(ellipse_at_top,rgba(255,255,255,0.16),transparent_60%),linear-gradient(to_bottom_right,rgba(255,255,255,0.07),transparent_45%)] dark:border dark:border-white/10 px-4 py-10 text-center lg:grid-cols-4">
                 {stats.map(([value, label]) => (
                   <div key={label} className="flex flex-col-reverse">
                     <dt className="mt-2 text-sm opacity-70">{label}</dt>
@@ -325,7 +304,7 @@ export function CompanyAndServices({
             {services.map((s, i) => (
               <article
                 key={s.title}
-                className="flex flex-col rounded-2xl border border-border bg-card p-8 text-foreground transition-all hover:-translate-y-1 hover:border-foreground hover:shadow-sm"
+                className="flex flex-col rounded-2xl border border-border bg-card p-8 text-foreground transition-all hover:-translate-y-1 hover:border-foreground hover:shadow-md"
               >
                 <h3 className="font-display text-2xl font-extrabold">
                   {s.title}
@@ -346,7 +325,7 @@ export function CompanyAndServices({
               </article>
             ))}
           </div>
-          <h3 className="mt-20 mb-8 text-center font-display text-3xl font-black text-foreground">
+          <h3 className="mt-20 mb-8 text-center font-display text-4xl font-black tracking-tight text-foreground sm:text-5xl">
             Engagement options
           </h3>
           <div className="text-foreground">
@@ -356,6 +335,158 @@ export function CompanyAndServices({
           </div>
         </div>
       </section>
+    </>
+  );
+}
+
+type Project = {
+  name: string;
+  sector: string;
+  region: string;
+  year: string;
+  image: string;
+  text: string;
+  scope: string[];
+};
+
+const projects: Project[] = [
+  {
+    name: "Visa Guard Africa App",
+    sector: "Travel security",
+    region: "Africa",
+    year: "2026",
+    image: "/visaguard.jpg",
+    text: "A web and app platform that protects travellers from immigration scams, with verified agent onboarding, secure applications and fraud-detection workflows.",
+    scope: ["Product design", "Strategy", "Design system", "Development"],
+  },
+  {
+    name: "Supersonic Dynamic Services",
+    sector: "Logistics",
+    region: "Netherlands",
+    year: "2026",
+    image: "/sds000.jpeg",
+    text: "A website for a haulage, relocation and moving company that presents its services clearly and makes quotes easy to request.",
+    scope: ["Strategy", "UI/UX", "Development"],
+  },
+  {
+    name: "Computer Village Marketplace",
+    sector: "B2B marketplace",
+    region: "Nigeria",
+    year: "2025",
+    image: "/proj-storeapp22.png",
+    text: "A marketplace connecting verified technology buyers, sellers and service providers, with listings and messaging.",
+    scope: ["UX research", "Prototyping", "Design system"],
+  },
+  {
+    name: "Visa Guard Africa Website",
+    sector: "Travel security",
+    region: "Africa",
+    year: "2026",
+    image: "/vgalanding22.jpg",
+    text: "The web landing page for Visa Guard Africa, introducing the platform and how it helps travellers avoid immigration scams.",
+    scope: ["Web design", "UI/UX", "Landing page"],
+  },
+];
+
+function Shot({ src, alt }: { src: string; alt: string }) {
+  const [loaded, setLoaded] = useState(false);
+  return (
+    <>
+      {!loaded && <div className="absolute inset-0 animate-pulse bg-muted" />}
+      <img
+        src={src}
+        alt={alt}
+        onLoad={() => setLoaded(true)}
+        className={
+          "absolute inset-0 h-full w-full object-cover object-top transition duration-700 group-hover:scale-105 " +
+          (loaded ? "opacity-100" : "opacity-0")
+        }
+      />
+    </>
+  );
+}
+
+function ProjectCard({
+  p,
+  featured = false,
+}: {
+  p: Project;
+  featured?: boolean;
+}) {
+  return (
+    <Link
+      to="/projects"
+      className={
+        "group flex flex-col overflow-hidden rounded-3xl border border-border bg-background text-foreground transition-transform hover:-translate-y-1 " +
+        (featured ? "lg:flex-row" : "")
+      }
+    >
+      <div
+        className={
+          "relative overflow-hidden " +
+          (featured
+            ? "aspect-[16/10] lg:aspect-auto lg:min-h-[420px] lg:w-[58%]"
+            : "aspect-[16/10]")
+        }
+      >
+        <Shot src={p.image} alt={p.name + " project"} />
+      </div>
+      <div
+        className={
+          "flex flex-1 flex-col " +
+          (featured ? "justify-center p-7 sm:p-10" : "p-6")
+        }
+      >
+        <p className="text-sm font-semibold leading-5 text-muted-foreground">
+          {p.sector} · {p.region} · {p.year}
+        </p>
+        <h3
+          className={
+            "mt-3 font-display font-black tracking-tight " +
+            (featured ? "text-3xl sm:text-4xl" : "text-2xl")
+          }
+        >
+          {p.name}
+        </h3>
+        <p className="mt-3 text-base leading-5 text-muted-foreground">
+          {p.text}
+        </p>
+        <ul className="my-5 flex flex-wrap gap-2">
+          {p.scope.map((x) => (
+            <li
+              key={x}
+              className="rounded-full bg-secondary px-3 py-1.5 text-xs font-semibold"
+            >
+              {x}
+            </li>
+          ))}
+        </ul>
+        <span className="mt-auto inline-flex items-center gap-2 text-sm font-bold">
+          View project{" "}
+          <ArrowUpRight className="h-4 w-4 transition-transform group-hover:translate-x-1" />
+        </span>
+      </div>
+    </Link>
+  );
+}
+
+function WorkShowcase() {
+  const [featured, ...others] = projects;
+  return (
+    <>
+      <div className="space-y-5">
+        <ProjectCard p={featured} featured />
+        <div className="grid gap-5 md:grid-cols-3">
+          {others.map((p) => (
+            <ProjectCard key={p.name} p={p} />
+          ))}
+        </div>
+      </div>
+      <div className="mt-10 text-center">
+        <Link to="/projects" className={BTN + " bg-white text-neutral-950"}>
+          View all projects <ArrowUpRight className="h-4 w-4" />
+        </Link>
+      </div>
     </>
   );
 }
@@ -403,41 +534,7 @@ export function ProcessAndWork() {
               title="Selected work."
               text="Marketplaces, travel and logistics products we have designed and built."
             />
-            <div className="grid gap-4 md:grid-cols-3">
-              {work.map(([name, text, image]) => (
-                <Link
-                  key={name}
-                  to="/projects"
-                  className="group flex flex-col overflow-hidden rounded-2xl bg-background text-foreground transition-transform hover:-translate-y-1"
-                >
-                  <div className="aspect-[16/10] overflow-hidden bg-secondary">
-                    <img
-                      src={image}
-                      alt={`${name} project`}
-                      loading="lazy"
-                      className="h-full w-full object-cover object-top transition-transform duration-700 group-hover:scale-105"
-                    />
-                  </div>
-                  <div className="flex flex-1 flex-col p-6">
-                    <div className="flex items-start justify-between gap-4">
-                      <h3 className="font-display text-xl font-bold">{name}</h3>
-                      <ArrowUpRight className="h-5 w-5 shrink-0" />
-                    </div>
-                    <p className="mt-2 leading-5 text-muted-foreground">
-                      {text}
-                    </p>
-                  </div>
-                </Link>
-              ))}
-            </div>
-            <div className="mt-10 text-center">
-              <Link
-                to="/projects"
-                className={`${BTN} bg-background text-foreground`}
-              >
-                View all projects <ArrowUpRight className="h-4 w-4" />
-              </Link>
-            </div>
+            <WorkShowcase />
           </div>
         </section>
       }
